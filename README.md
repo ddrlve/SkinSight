@@ -2,7 +2,7 @@
 
 **SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads and pores, dark spots, wrinkles), a Grad-CAM heatmap of where the model looked, and general care tips matched to your skin type out. Skin type comes from a short questionnaire.
 
-[Why](#why) | [Pipeline](#pipeline) | [Model](#model) | [Experiments](#experiments) | [Data](#data-used) | [Results](#results) | [Limitations](#limitations)
+[Why](#why) | [Pipeline](#pipeline) | [Model](#model) | [Experiments](#experiments) | [Data](#data-used) | [Results](#results) | [Run on Kaggle](#running-on-kaggle) | [Run the app](#running-the-app) | [Limitations](#limitations)
 
 > **Disclaimer.** SkinSight is a screening aid built for academic research. It is **not** a medical device, does not diagnose disease, and does not replace a dermatologist.
 
