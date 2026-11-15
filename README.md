@@ -14,7 +14,7 @@ People pick skincare by trial and error because a dermatologist visit is expensi
 
 ## Pipeline
 
-Built with **TensorFlow / Keras**. Four self-contained Kaggle notebooks, then a local app. Notebooks hand files to each other through Kaggle **Add Input → Notebook Output**. The test split stays locked until the end of `04_evaluate`.
+Built with **TensorFlow / Keras**. Four self-contained Kaggle notebooks, then a local app. Notebooks hand files to each other through Kaggle **Add Input → Notebook Output**. The test split stays locked until the end of `04_evaluate`, and model selection uses validation only.
 
 ```mermaid
 flowchart TD
