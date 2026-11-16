@@ -59,7 +59,7 @@ flowchart LR
 | E4 | Region crops vs. whole face (inference only) | Region crops work better on full-face photos |
 | E5 | E1 with MobileNetV3 | Close to EfficientNetV2B0 at much lower CPU latency |
 
-Primary metric: macro-F1. Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` Section 7.
+Primary metric: macro-F1 (the unweighted mean of per-class F1). Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` Section 7.
 
 ## Data Used
 
