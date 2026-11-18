@@ -44,6 +44,7 @@ flowchart LR
 
 - **Backbone:** `keras.applications` EfficientNetV2B0 (MobileNetV3 for the light version), fine-tuned in two stages: frozen first, then the top layers with a lower learning rate.
 - **Skin type is not predicted by the app model.** Experiment E2 added a skin-type head: val macro-F1 0.37 (random guess 0.26), and problem macro-F1 fell from 0.93 to 0.89. The app asks the user instead.
+- **Augmentation:** flip, small rotation, zoom, brightness and contrast only. Hue and saturation stay unchanged because dark spots are a color signal.
 - **Source-balanced training:** the problem dataset holds uneven numbers of augmented copies, so each source photo counts once.
 - **Explanation:** Grad-CAM highlights the image regions that raised the score of the predicted class.
 - **Dominant problem:** each training image has one label, so the problem head names the most visible problem. Several problems per face come only from region crops (forehead, cheeks, nose, chin), tested as experiment E4.
