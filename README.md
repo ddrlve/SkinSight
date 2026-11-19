@@ -70,6 +70,8 @@ Primary metric: macro-F1 (the unweighted mean of per-class F1). Full-face check:
 | Skin Issues v2 (acne, blackheads and pores merged, dark spots, wrinkles) | Problem head: train / val / test | https://www.kaggle.com/datasets/ahmedismaiil/skin-issues-version-2-dataset-balanced |
 | Facial Skin Analysis and Type Classification | Skin-type experiment E2 only; 200 labeled faces as full-face evaluation only | https://www.kaggle.com/datasets/killa92/facial-skin-analysis-and-type-classification |
 
+Splits are grouped by duplicate images, and later notebooks check their SHA-256 hashes before use.
+
 Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in `PRD.md` Section 5.
 
 ## Repository Layout
