@@ -108,6 +108,8 @@ There is no `src/` package: Kaggle is the experiment environment and this repo i
 4. In `03_train`, set `EXPERIMENT`, run the dry-run cell, review it, then set `RUN_FULL_TRAINING = True`. **Save Version** after each run; that version is the record of the experiment.
 5. Download what belongs in git (`data/splits/`, small figures and tables) into this repo.
 
+No local GPU is needed: all training runs on the free Kaggle GPUs.
+
 ## Running the App
 
 1. Download `04_evaluate/models/E1_float32.keras` from the notebook 04 output on Kaggle and put it in `app/models/`.
