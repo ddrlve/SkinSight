@@ -123,6 +123,8 @@ streamlit run app/streamlit_app.py
 
 The app (Indonesian and English): upload or take a photo, select one skin area, answer two skin-type questions, then read the dominant visible problem, a Grad-CAM heatmap, and care tips based on American Academy of Dermatology pages (`app/knowledge_base.json`). A second tab checks the ingredient lists of up to 5 products at once (name matching, not a model): cautions and drying overlaps come from a small sourced table, and ingredient functions come from `app/inci.json`, built on 2026-11-29 from the [Open Beauty Facts ingredient taxonomy](https://github.com/openfoodfacts/openfoodfacts-server/blob/main/taxonomies/beauty/ingredients-cosing-obf.txt) (European Commission CosIng inventory, ODbL 1.0).
 
+Uploaded photos are processed in memory and are not saved.
+
 **Deploy (Streamlit Community Cloud):** push the repo to GitHub including the model (`git add -f app/models/E1_float32.keras`), create an app on share.streamlit.io with main file `app/streamlit_app.py`.
 
 ## Results
