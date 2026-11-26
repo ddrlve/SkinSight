@@ -129,7 +129,7 @@ Uploaded photos are processed in memory and are not saved.
 
 ## Results
 
-Test set: 557 images, one per source photo, used once. Model chosen on validation (E1). One seed per run, 95% bootstrap CI.
+Test set: 557 images, one per source photo, used once. Model chosen on validation (E1). One seed per run, 95% bootstrap CI. Overlapping intervals mean the ranking between models is uncertain.
 
 | Model | Change | Val macro-F1 | Test macro-F1 [95% CI] | Test accuracy | Full-face acne AUROC | CPU latency (Kaggle) |
 | ----- | ------ | ------------ | ---------------------- | ------------- | -------------------- | -------------------- |
