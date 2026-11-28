@@ -31,7 +31,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     I["Face photo"] --> C["Face crop, resize,<br/>preprocess_input"]
-    C --> B["EfficientNetB0<br/>(ImageNet, fine-tuned)"]
+    C --> B["EfficientNetV2B0<br/>(ImageNet, fine-tuned)"]
     B --> P["problem head<br/>softmax, 4 classes"]
     B --> T["skin_type head<br/>softmax, 4 classes"]
     B -.-> G["Grad-CAM"]
@@ -41,7 +41,7 @@ flowchart LR
     G --> O
 ```
 
-- **Backbone:** `keras.applications` EfficientNetB0 (MobileNetV3 for the light version), fine-tuned in two stages: frozen first, then the top layers with a lower learning rate.
+- **Backbone:** `keras.applications` EfficientNetV2B0 (MobileNetV3 for the light version), fine-tuned in two stages: frozen first, then the top layers with a lower learning rate.
 - **Two heads, two datasets:** problem images train only the problem head and skin-type images train only the skin-type head (the other head gets sample weight 0). Both datasets are mixed inside every batch.
 - **Dominant problem:** each training image has one label, so the problem head names the most visible problem. Several problems per face come only from region crops (forehead, cheeks, nose, chin), tested as experiment E4.
 - **Care tips** come from a hand-written, sourced table, not from the model.
@@ -51,13 +51,13 @@ flowchart LR
 | ID | Change | Hypothesis |
 | -- | ------ | ---------- |
 | B0 | Small CNN from scratch, problem head only | Minimum bar |
-| E1 | EfficientNetB0, transfer learning | Pretrained features beat B0 |
+| E1 | EfficientNetV2B0, transfer learning | Pretrained features beat B0 |
 | E2 | + skin-type head (multi-task) | Problem macro-F1 does not drop; skin type for free |
 | E3 | E2 without augmentation | Augmentation raises val macro-F1 and shrinks the train/val gap |
 | E4 | Region crops vs. whole face (inference only) | Region crops work better on full-face photos |
-| E5 | MobileNetV3 | Close to EfficientNetB0 at much lower CPU latency |
+| E5 | MobileNetV3 | Close to EfficientNetV2B0 at much lower CPU latency |
 
-Primary metric: macro-F1 per head. Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` §7.
+Primary metric: macro-F1 per head. Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` Section 7.
 
 ## Data Used
 
@@ -66,7 +66,7 @@ Primary metric: macro-F1 per head. Full-face check: AUROC per problem on 200 rea
 | Skin Issues v2 (acne, blackheads and pores merged, dark spots, wrinkles) | Problem head: train / val / test | https://www.kaggle.com/datasets/ahmedismaiil/skin-issues-version-2-dataset-balanced |
 | Facial Skin Analysis and Type Classification | Skin-type head: train / val / test; 200 labeled faces as full-face evaluation only | https://www.kaggle.com/datasets/killa92/facial-skin-analysis-and-type-classification |
 
-Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in `PRD.md` §5.
+Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in `PRD.md` Section 5.
 
 ## Repository Layout
 
@@ -123,7 +123,7 @@ Filled in after `04_evaluate`. Where several seeds were run, metrics are mean ±
 - The 9,770 problem images come from about 4,000 unique source photos; the rest are augmented copies.
 - One label per training image: the app names the dominant problem, not every problem on the face.
 - Problem images are partly close-ups while users upload full faces; measured on the full-face set and stated in the report.
-- Image sources, labelers, and licenses of the datasets are partly unknown (`PRD.md` §5).
+- Image sources, labelers, and licenses of the datasets are partly unknown (`PRD.md` Section 5).
 - No skin-tone labels in either dataset; the skin-tone audit uses self-annotated proxy labels on 200 images.
 - Not a diagnosis tool; no disease classes.
 
