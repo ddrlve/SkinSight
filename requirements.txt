@@ -1,22 +1,13 @@
-torch>=2.2
-torchvision>=0.17
-timm>=0.9
-albumentations>=1.4
+tensorflow>=2.15     # includes Keras; Kaggle's GPU image already ships it
 opencv-python-headless
-numpy<2          # torch<2.4 wheels are built against the NumPy 1.x ABI
+numpy
 pandas
+openpyxl             # reading the dataset's .xlsx label files
 scikit-learn
 scipy
-iterative-stratification
 imagehash
 Pillow
-pyyaml
-tensorboard
-wandb            # optional
-grad-cam         # pytorch-grad-cam
 matplotlib
 seaborn
 streamlit
-tqdm
-pytest
-ruff
+wandb                # optional

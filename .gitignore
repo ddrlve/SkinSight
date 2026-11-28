@@ -42,6 +42,8 @@ data/splits/*
 outputs/
 *.pt
 *.pth
+*.keras
+*.h5
 *.ckpt
 
 wandb/
