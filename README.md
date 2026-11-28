@@ -1,6 +1,6 @@
 <h1 align="center"><img src="assets/banner.svg" alt="SkinSight" width="100%"></h1>
 
-**SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads, dark spots, pores, wrinkles), the skin type (oily, dry, normal, combination), a Grad-CAM heatmap of where the model looked, and general care tips out.
+**SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads and pores, dark spots, wrinkles), the skin type (oily, dry, normal, combination), a Grad-CAM heatmap of where the model looked, and general care tips out.
 
 > **Disclaimer.** SkinSight is a screening aid built for academic research. It is **not** a medical device, does not diagnose disease, and does not replace a dermatologist.
 
@@ -32,7 +32,7 @@ flowchart TD
 flowchart LR
     I["Face photo"] --> C["Face crop, resize,<br/>preprocess_input"]
     C --> B["EfficientNetB0<br/>(ImageNet, fine-tuned)"]
-    B --> P["problem head<br/>softmax, 5 classes"]
+    B --> P["problem head<br/>softmax, 4 classes"]
     B --> T["skin_type head<br/>softmax, 4 classes"]
     B -.-> G["Grad-CAM"]
     P --> K["knowledge_base.json"]
@@ -63,7 +63,7 @@ Primary metric: macro-F1 per head. Full-face check: AUROC per problem on 200 rea
 
 | Dataset | Role | Source |
 | ------- | ---- | ------ |
-| Skin Issues v2 (acne, blackheads, dark spots, pores, wrinkles) | Problem head: train / val / test | https://www.kaggle.com/datasets/ahmedismaiil/skin-issues-version-2-dataset-balanced |
+| Skin Issues v2 (acne, blackheads and pores merged, dark spots, wrinkles) | Problem head: train / val / test | https://www.kaggle.com/datasets/ahmedismaiil/skin-issues-version-2-dataset-balanced |
 | Facial Skin Analysis and Type Classification | Skin-type head: train / val / test; 200 labeled faces as full-face evaluation only | https://www.kaggle.com/datasets/killa92/facial-skin-analysis-and-type-classification |
 
 Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in `PRD.md` §5.
@@ -120,6 +120,7 @@ Filled in after `04_evaluate`. Where several seeds were run, metrics are mean ±
 
 ## Limitations
 
+- The 9,770 problem images come from about 4,000 unique source photos; the rest are augmented copies.
 - One label per training image: the app names the dominant problem, not every problem on the face.
 - Problem images are partly close-ups while users upload full faces; measured on the full-face set and stated in the report.
 - Image sources, labelers, and licenses of the datasets are partly unknown (`PRD.md` §5).
