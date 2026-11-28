@@ -1,6 +1,6 @@
 <h1 align="center"><img src="assets/banner.svg" alt="SkinSight" width="100%"></h1>
 
-**SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads and pores, dark spots, wrinkles), the skin type (oily, dry, normal, combination), a Grad-CAM heatmap of where the model looked, and general care tips out.
+**SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads and pores, dark spots, wrinkles), a Grad-CAM heatmap of where the model looked, and general care tips matched to your skin type out. Skin type comes from a short questionnaire.
 
 > **Disclaimer.** SkinSight is a screening aid built for academic research. It is **not** a medical device, does not diagnose disease, and does not replace a dermatologist.
 
@@ -8,7 +8,7 @@
 
 ## Why
 
-People pick skincare by trial and error because a dermatologist visit is expensive and hard to reach. SkinSight gives a quick first look: which problem is most visible, what skin type the face shows, where on the face the model sees it, and which general care fits.
+People pick skincare by trial and error because a dermatologist visit is expensive and hard to reach. SkinSight gives a quick first look: which problem is most visible, where on the face the model sees it, and which general care fits your skin type.
 
 ## Pipeline
 
@@ -33,16 +33,16 @@ flowchart LR
     I["Face photo"] --> C["Face crop, resize,<br/>preprocess_input"]
     C --> B["EfficientNetV2B0<br/>(ImageNet, fine-tuned)"]
     B --> P["problem head<br/>softmax, 4 classes"]
-    B --> T["skin_type head<br/>softmax, 4 classes"]
     B -.-> G["Grad-CAM"]
     P --> K["knowledge_base.json"]
-    T --> K
-    K --> O["Problem, skin type,<br/>heatmap, care tips"]
+    Q["Skin type<br/>questionnaire"] --> K
+    K --> O["Problem, heatmap,<br/>care tips"]
     G --> O
 ```
 
 - **Backbone:** `keras.applications` EfficientNetV2B0 (MobileNetV3 for the light version), fine-tuned in two stages: frozen first, then the top layers with a lower learning rate.
-- **Two heads, two datasets:** problem images train only the problem head and skin-type images train only the skin-type head (the other head gets sample weight 0). Both datasets are mixed inside every batch.
+- **Skin type is not predicted by the app model.** Experiment E2 added a skin-type head: val macro-F1 0.37 (random guess 0.26), and problem macro-F1 fell from 0.93 to 0.89. The app asks the user instead.
+- **Source-balanced training:** the problem dataset holds uneven numbers of augmented copies, so each source photo counts once.
 - **Dominant problem:** each training image has one label, so the problem head names the most visible problem. Several problems per face come only from region crops (forehead, cheeks, nose, chin), tested as experiment E4.
 - **Care tips** come from a hand-written, sourced table, not from the model.
 
@@ -52,19 +52,19 @@ flowchart LR
 | -- | ------ | ---------- |
 | B0 | Small CNN from scratch, problem head only | Minimum bar |
 | E1 | EfficientNetV2B0, transfer learning | Pretrained features beat B0 |
-| E2 | + skin-type head (multi-task) | Problem macro-F1 does not drop; skin type for free |
-| E3 | E2 without augmentation | Augmentation raises val macro-F1 and shrinks the train/val gap |
+| E2 | E1 + skin-type head (multi-task) | Problem macro-F1 does not drop; skin type for free (not supported) |
+| E3 | E1 without augmentation | Augmentation raises val macro-F1 and shrinks the train/val gap |
 | E4 | Region crops vs. whole face (inference only) | Region crops work better on full-face photos |
-| E5 | MobileNetV3 | Close to EfficientNetV2B0 at much lower CPU latency |
+| E5 | E1 with MobileNetV3 | Close to EfficientNetV2B0 at much lower CPU latency |
 
-Primary metric: macro-F1 per head. Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` Section 7.
+Primary metric: macro-F1. Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` Section 7.
 
 ## Data Used
 
 | Dataset | Role | Source |
 | ------- | ---- | ------ |
 | Skin Issues v2 (acne, blackheads and pores merged, dark spots, wrinkles) | Problem head: train / val / test | https://www.kaggle.com/datasets/ahmedismaiil/skin-issues-version-2-dataset-balanced |
-| Facial Skin Analysis and Type Classification | Skin-type head: train / val / test; 200 labeled faces as full-face evaluation only | https://www.kaggle.com/datasets/killa92/facial-skin-analysis-and-type-classification |
+| Facial Skin Analysis and Type Classification | Skin-type experiment E2 only; 200 labeled faces as full-face evaluation only | https://www.kaggle.com/datasets/killa92/facial-skin-analysis-and-type-classification |
 
 Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in `PRD.md` Section 5.
 
@@ -82,7 +82,7 @@ skinsight/
 │   └── references_notebook/  # course lab notebooks, style reference only
 ├── app/
 │   ├── streamlit_app.py      # demo app, runs on CPU with the best .keras model
-│   └── knowledge_base.json   # causes and care tips per problem and skin type, with sources
+│   └── knowledge_base.json   # causes and care tips per problem and skin type, skin-type questions, with sources
 ├── data/
 │   └── splits/               # split CSVs + split_manifest.json from 02_data, committed
 └── outputs/                  # figures and tables downloaded from Kaggle (gitignored)
