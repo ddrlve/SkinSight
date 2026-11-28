@@ -1,72 +1,100 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="t d">
-<title id="t">Skin Severity Grader</title>
-<desc id="d">One face photo in, six facial skin conditions graded from 0 to 5. Each facial region links to its own severity gauge.</desc>
+<title id="t">SkinSight</title>
+<desc id="d">Sio, a small round peach-colored mascot with a leaf on its head, blinks and bobs while it holds up a magnifying glass to look at skin.</desc>
 <style>
-.bg{fill:#EEF3F5}
-.ink{fill:#14232C}
-.mute{fill:#51656F}
-.face{fill:none;stroke:#14232C;stroke-opacity:.55;stroke-width:1.5}
-.link{fill:none;stroke:#1B6573;stroke-opacity:.35;stroke-width:1}
-.dot{fill:#1B6573}
-.off{fill:#D3DEE2}
-.num{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#51656F;font-variant-numeric:tabular-nums}
-.t{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-.seg{animation:seg 420ms cubic-bezier(.23,1,.32,1) backwards}
-@keyframes seg{from{opacity:0;transform:scaleX(.6)}}
-.seg{transform-box:fill-box;transform-origin:left center}
-@media (prefers-reduced-motion:reduce){.seg{animation:none}}
+.t{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.line{fill:none;stroke:#3B2A2C;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+
+.bob{animation:bob 2.8s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.shadow{transform-box:fill-box;transform-origin:center;animation:shadow 2.8s ease-in-out infinite alternate}
+@keyframes shadow{from{transform:scaleX(1);opacity:.18}to{transform:scaleX(.88);opacity:.12}}
+
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+
+.lens{transform-box:view-box;transform-origin:1010px 214px;animation:look 3.4s ease-in-out infinite alternate}
+@keyframes look{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+
+.wave{transform-box:view-box;transform-origin:868px 214px;animation:wave 1.4s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(0)}to{transform:rotate(-16deg)}}
+
+.leaf{transform-box:view-box;transform-origin:940px 108px;animation:leaf 2.2s ease-in-out infinite alternate}
+@keyframes leaf{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+
+.glint{transform-box:fill-box;transform-origin:center;animation:glint 3.4s ease-in-out infinite}
+@keyframes glint{0%,60%,100%{opacity:0;transform:scale(.4)}75%{opacity:1;transform:scale(1)}}
+
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{0%{opacity:0;transform:translateY(8px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}
+
+@media (prefers-reduced-motion:reduce){.bob,.shadow,.eye,.lens,.wave,.leaf,.glint,.float{animation:none}}
 </style>
-<rect class="bg" width="1280" height="320" rx="20"/>
-<text class="t ink" x="64" y="150" font-size="46" font-weight="650" letter-spacing="-0.92">Skin Severity Grader</text>
-<text class="t mute" x="64" y="188" font-size="19">One face photo in. Six skin conditions graded 0 to 5.</text>
-<text class="t mute" x="64" y="250" font-size="14" letter-spacing="0.14">Screening aid for research, not a diagnosis.</text>
-<ellipse class="face" cx="770" cy="160" rx="74" ry="102"/>
-<path class="link" d="M770 94 C 860 94, 866 66, 894 66"/>
-<path class="link" d="M800 118 C 860 118, 866 102, 894 102"/>
-<path class="link" d="M742 140 C 860 140, 866 138, 894 138"/>
-<path class="link" d="M728 174 C 860 174, 866 174, 894 174"/>
-<path class="link" d="M812 198 C 860 198, 866 210, 894 210"/>
-<path class="link" d="M770 236 C 860 236, 866 246, 894 246"/>
-<circle class="dot" cx="770" cy="94" r="4"/>
-<circle class="dot" cx="800" cy="118" r="4"/>
-<circle class="dot" cx="742" cy="140" r="4"/>
-<circle class="dot" cx="728" cy="174" r="4"/>
-<circle class="dot" cx="812" cy="198" r="4"/>
-<circle class="dot" cx="770" cy="236" r="4"/>
-<rect class="seg" style="animation-delay:0ms" x="904" y="59.0" width="52" height="14" rx="4" fill="#B7DADF"/>
-<rect class="seg" style="animation-delay:28ms" x="962" y="59.0" width="52" height="14" rx="4" fill="#8CC3CB"/>
-<rect class="seg" style="animation-delay:56ms" x="1020" y="59.0" width="52" height="14" rx="4" fill="#5BA6B2"/>
-<rect class="off" x="1078" y="59.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1136" y="59.0" width="52" height="14" rx="4"/>
-<text class="num" x="1198" y="70.5">3</text>
-<rect class="seg" style="animation-delay:84ms" x="904" y="95.0" width="52" height="14" rx="4" fill="#B7DADF"/>
-<rect class="off" x="962" y="95.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1020" y="95.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1078" y="95.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1136" y="95.0" width="52" height="14" rx="4"/>
-<text class="num" x="1198" y="106.5">1</text>
-<rect class="seg" style="animation-delay:112ms" x="904" y="131.0" width="52" height="14" rx="4" fill="#B7DADF"/>
-<rect class="seg" style="animation-delay:140ms" x="962" y="131.0" width="52" height="14" rx="4" fill="#8CC3CB"/>
-<rect class="seg" style="animation-delay:168ms" x="1020" y="131.0" width="52" height="14" rx="4" fill="#5BA6B2"/>
-<rect class="seg" style="animation-delay:196ms" x="1078" y="131.0" width="52" height="14" rx="4" fill="#34838F"/>
-<rect class="off" x="1136" y="131.0" width="52" height="14" rx="4"/>
-<text class="num" x="1198" y="142.5">4</text>
-<rect class="off" x="904" y="167.0" width="52" height="14" rx="4"/>
-<rect class="off" x="962" y="167.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1020" y="167.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1078" y="167.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1136" y="167.0" width="52" height="14" rx="4"/>
-<text class="num" x="1198" y="178.5">0</text>
-<rect class="seg" style="animation-delay:224ms" x="904" y="203.0" width="52" height="14" rx="4" fill="#B7DADF"/>
-<rect class="seg" style="animation-delay:252ms" x="962" y="203.0" width="52" height="14" rx="4" fill="#8CC3CB"/>
-<rect class="off" x="1020" y="203.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1078" y="203.0" width="52" height="14" rx="4"/>
-<rect class="off" x="1136" y="203.0" width="52" height="14" rx="4"/>
-<text class="num" x="1198" y="214.5">2</text>
-<rect class="seg" style="animation-delay:280ms" x="904" y="239.0" width="52" height="14" rx="4" fill="#B7DADF"/>
-<rect class="seg" style="animation-delay:308ms" x="962" y="239.0" width="52" height="14" rx="4" fill="#8CC3CB"/>
-<rect class="seg" style="animation-delay:336ms" x="1020" y="239.0" width="52" height="14" rx="4" fill="#5BA6B2"/>
-<rect class="seg" style="animation-delay:364ms" x="1078" y="239.0" width="52" height="14" rx="4" fill="#34838F"/>
-<rect class="seg" style="animation-delay:392ms" x="1136" y="239.0" width="52" height="14" rx="4" fill="#1B6573"/>
-<text class="num" x="1198" y="250.5">5</text>
+
+<!-- paper background -->
+<rect width="1280" height="320" rx="24" fill="#FFF7EF"/>
+<circle cx="940" cy="190" r="132" fill="#FFE6D3"/>
+<circle cx="1190" cy="56" r="58" fill="#FCE3EA"/>
+<circle cx="704" cy="84" r="30" fill="#EAF3E3"/>
+<g fill="#E9D3C4">
+  <circle cx="1120" cy="250" r="3"/><circle cx="1144" cy="236" r="3"/><circle cx="1168" cy="250" r="3"/>
+  <circle cx="660" cy="250" r="3"/><circle cx="684" cy="264" r="3"/>
+</g>
+
+<!-- title -->
+<text class="t" x="72" y="150" font-size="68" font-weight="800" letter-spacing="-1.6" fill="#3B2A2C">SkinSight</text>
+<path class="line" d="M78 166 C 150 176, 250 174, 338 162" style="stroke:#F29A7E;stroke-width:6" opacity=".85"/>
+<text class="t" x="74" y="212" font-size="20" font-weight="600" fill="#6B5654">A friendly first look at your skin.</text>
+<text class="t" x="74" y="240" font-size="17" fill="#8A7472">What it shows, your skin type, and how to care for it.</text>
+<text class="t" x="74" y="282" font-size="13" fill="#B09B98">Screening aid for research, not a diagnosis.</text>
+
+<!-- ground shadow -->
+<ellipse class="shadow" cx="940" cy="292" rx="92" ry="9" fill="#3B2A2C"/>
+
+<!-- Sio the mascot -->
+<g class="bob">
+  <!-- leaf sprout -->
+  <g class="leaf">
+    <path class="line" d="M940 112 C 940 100, 941 92, 944 84"/>
+    <path d="M944 86 C 954 66, 978 64, 986 70 C 980 88, 960 96, 944 86 Z" fill="#9CCB86" stroke="#3B2A2C" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M948 84 C 960 78, 970 74, 978 72" fill="none" stroke="#6FA35A" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- waving arm (behind body) -->
+  <g class="wave">
+    <path d="M872 214 C 852 206, 842 190, 846 176" fill="none" stroke="#3B2A2C" stroke-width="15" stroke-linecap="round"/>
+    <path d="M872 214 C 852 206, 842 190, 846 176" fill="none" stroke="#FFCFAE" stroke-width="9" stroke-linecap="round"/>
+  </g>
+
+  <!-- body -->
+  <path d="M940 110 C 1002 110, 1030 154, 1030 206 C 1030 254, 992 276, 940 276 C 888 276, 850 254, 850 206 C 850 154, 878 110, 940 110 Z" fill="#FFD7BB" stroke="#3B2A2C" stroke-width="3.5"/>
+  <path d="M880 150 C 892 132, 910 122, 930 120" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+
+  <!-- feet -->
+  <ellipse cx="910" cy="280" rx="16" ry="9" fill="#FFCFAE" stroke="#3B2A2C" stroke-width="3.5"/>
+  <ellipse cx="970" cy="280" rx="16" ry="9" fill="#FFCFAE" stroke="#3B2A2C" stroke-width="3.5"/>
+
+  <!-- face -->
+  <g class="eye"><ellipse cx="912" cy="190" rx="7" ry="9.5" fill="#3B2A2C"/><circle cx="914.5" cy="186" r="2.6" fill="#FFFFFF"/></g>
+  <g class="eye"><ellipse cx="966" cy="190" rx="7" ry="9.5" fill="#3B2A2C"/><circle cx="968.5" cy="186" r="2.6" fill="#FFFFFF"/></g>
+  <ellipse cx="894" cy="214" rx="13" ry="7.5" fill="#F79A9A" opacity=".55"/>
+  <ellipse cx="984" cy="214" rx="13" ry="7.5" fill="#F79A9A" opacity=".55"/>
+  <path d="M927 210 C 932 222, 946 222, 951 210 Z" fill="#C8524F" stroke="#3B2A2C" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="998" cy="232" r="2.4" fill="#E58A7A"/>
+  <circle cx="1006" cy="224" r="1.8" fill="#E58A7A"/>
+
+  <!-- arm holding the magnifying glass -->
+  <g class="lens">
+    <path d="M1008 216 C 1028 212, 1040 200, 1046 186" fill="none" stroke="#3B2A2C" stroke-width="15" stroke-linecap="round"/>
+    <path d="M1008 216 C 1028 212, 1040 200, 1046 186" fill="none" stroke="#FFCFAE" stroke-width="9" stroke-linecap="round"/>
+    <path d="M1048 182 L 1062 160" stroke="#8C5E3C" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="1080" cy="130" r="32" fill="#E8F5F7" fill-opacity=".75" stroke="#3B2A2C" stroke-width="6"/>
+    <circle cx="1080" cy="130" r="23" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="18 120" stroke-linecap="round" transform="rotate(200 1080 130)"/>
+    <path class="glint" d="M1094 112 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#FFFFFF"/>
+  </g>
+</g>
+
+<!-- little floating hearts and drops -->
+<path class="float" d="M842 120 c -4 -6 -14 -3 -12 4 c 1 5 8 9 12 12 c 4 -3 11 -7 12 -12 c 2 -7 -8 -10 -12 -4 z" fill="#F29A9A"/>
+<path class="float" style="animation-delay:2.5s" d="M1132 150 c 0 0 -9 10 -9 16 a 9 9 0 0 0 18 0 c 0 -6 -9 -16 -9 -16 z" fill="#9FD3E0"/>
 </svg>

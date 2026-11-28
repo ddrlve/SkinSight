@@ -1,103 +1,104 @@
-<h1 align="center"><img src="assets/banner.svg" alt="Skin Severity Grader" width="100%"></h1>
+<h1 align="center"><img src="assets/banner.svg" alt="SkinSight" width="100%"></h1>
 
-Multi-condition facial skin grading: one face photo in, ordinal severity scores (0 to 5) for six facial skin conditions out, with a Grad-CAM heatmap per condition showing which facial region drove each score.
+**SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads, dark spots, pores, wrinkles), the skin type (oily, dry, normal, combination), a Grad-CAM heatmap of where the model looked, and general care tips out.
 
-> **Disclaimer.** The Skin Severity Grader is an early screening aid built for academic research. It is **not** a medical device and does not diagnose disease. Consult a dermatologist for any clinical decision.
+> **Disclaimer.** SkinSight is a screening aid built for academic research. It is **not** a medical device, does not diagnose disease, and does not replace a dermatologist.
 
 ---
 
 ## Why
 
-A face rarely has only one skin problem. Single-label classifiers miss co-occurring conditions and their different severity levels. Skin Severity Grader estimates several conditions jointly from one image with a shared backbone and independent heads, and exposes its reasoning through per-head Grad-CAM.
+People pick skincare by trial and error because a dermatologist visit is expensive and hard to reach. SkinSight gives a quick first look: which problem is most visible, what skin type the face shows, where on the face the model sees it, and which general care fits.
 
-## Pipelines
+## Pipeline
 
-Training and evaluation run in self-contained Kaggle notebooks (free-tier T4 GPU); only the demo app runs locally. The test split stays untouched until `08_evaluation_test`.
+Built with **TensorFlow / Keras**. Four self-contained Kaggle notebooks, then a local app. Notebooks hand files to each other through Kaggle **Add Input → Notebook Output**. The test split stays locked until the end of `04_evaluate`.
 
 ```mermaid
-flowchart LR
-    A["Kaggle data"] --> B["01 EDA<br/>pick 6 conditions"]
-    B --> C["02 Splits<br/>grouped, SHA-256 hashed"]
-    C --> D["03-04 Baseline<br/>+ model dev"]
-    D --> E["05-06 Grid training<br/>+ ablations<br/>(dry-run first)"]
-    E --> F["07 Val eval<br/>pick best config"]
-    F --> G["08 Test eval<br/>run once"]
-    G --> H["09-11 Grad-CAM,<br/>external, bias audit"]
-    H --> I["Streamlit app<br/>(local)"]
+flowchart TD
+    D1["killa92<br/>skin type + 200 labeled faces"] --> N2
+    D2["ahmedismaiil<br/>skin problems, 9,770 images"] --> N2
+    N1["01_eda (CPU, done)<br/>killa92 audit"] -.-> N2
+    N2["02_data (CPU)<br/>audit, de-duplicate, face crop,<br/>leak-safe splits, full-face eval set"] --> N3
+    N3["03_train (GPU)<br/>one notebook, EXPERIMENT = B0 / E1 / E2 / E3 / E5<br/>one Kaggle version per run"] --> N4
+    N4["04_evaluate<br/>comparison, full-face test, shortcut check,<br/>skin tone, errors, Grad-CAM, locked test"] --> APP
+    KB["knowledge_base.json<br/>causes + care tips, sourced"] --> APP
+    APP["app (Streamlit, Hugging Face Spaces)"]
 ```
 
-## Architecture
-
-Per-image inference path inside the model:
+## Model
 
 ```mermaid
 flowchart LR
-    I["Face image"] --> P["Resize, center crop,<br/>normalize"]
-    P --> B["Pretrained backbone (timm)<br/>pooled features f"]
-    B --> H1["Head: condition 1"]
-    B --> H2["Head: condition 2"]
-    B --> H3["Heads 3 to 6"]
-    H1 --> S["Severity 0 to 5<br/>per condition"]
-    H2 --> S
-    H3 --> S
-    B -.-> G["Grad-CAM per head"]
-    S --> O["Scores + heatmaps"]
+    I["Face photo"] --> C["Face crop, resize,<br/>preprocess_input"]
+    C --> B["EfficientNetB0<br/>(ImageNet, fine-tuned)"]
+    B --> P["problem head<br/>softmax, 5 classes"]
+    B --> T["skin_type head<br/>softmax, 4 classes"]
+    B -.-> G["Grad-CAM"]
+    P --> K["knowledge_base.json"]
+    T --> K
+    K --> O["Problem, skin type,<br/>heatmap, care tips"]
     G --> O
 ```
 
-- **Backbone:** ImageNet-pretrained, loaded through `timm`, classifier removed (`num_classes=0`).
-- **Heads:** one small head per condition, independent parameters.
-- **Loss:** masked sum of per-head losses (missing labels ignored). Modes: `mse` regression, `wce` class-weighted cross entropy, optional `corn` ordinal.
-- **Baseline:** single-output ResNet-18 trained on acne only with unweighted CE.
+- **Backbone:** `keras.applications` EfficientNetB0 (MobileNetV3 for the light version), fine-tuned in two stages: frozen first, then the top layers with a lower learning rate.
+- **Two heads, two datasets:** problem images train only the problem head and skin-type images train only the skin-type head (the other head gets sample weight 0). Both datasets are mixed inside every batch.
+- **Dominant problem:** each training image has one label, so the problem head names the most visible problem. Several problems per face come only from region crops (forehead, cheeks, nose, chin), tested as experiment E4.
+- **Care tips** come from a hand-written, sourced table, not from the model.
+
+## Experiments
+
+| ID | Change | Hypothesis |
+| -- | ------ | ---------- |
+| B0 | Small CNN from scratch, problem head only | Minimum bar |
+| E1 | EfficientNetB0, transfer learning | Pretrained features beat B0 |
+| E2 | + skin-type head (multi-task) | Problem macro-F1 does not drop; skin type for free |
+| E3 | E2 without augmentation | Augmentation raises val macro-F1 and shrinks the train/val gap |
+| E4 | Region crops vs. whole face (inference only) | Region crops work better on full-face photos |
+| E5 | MobileNetV3 | Close to EfficientNetB0 at much lower CPU latency |
+
+Primary metric: macro-F1 per head. Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` §7.
 
 ## Data Used
 
-| Dataset                                      | Role                           | Source                                                                                            |
-| -------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Facial Skin Analysis and Type Classification | Train / val / test             | https://www.kaggle.com/datasets/killa92/facial-skin-analysis-and-type-classification              |
-| ACNE04-v2                                    | External eval (acne head only) | https://www.kaggle.com/datasets/karmagames/acne04-v2 , https://github.com/AIpourlapeau/acne04v2   |
-| Skin Defects (acne, redness, eye bags)       | Sanity check                   | https://www.kaggle.com/datasets/trainingdatapro/skin-defects-acne-redness-and-bags-under-the-eyes |
-| SCIN                                         | Skin-tone audit (eval only)    | https://github.com/google-research-datasets/scin                                                  |
+| Dataset | Role | Source |
+| ------- | ---- | ------ |
+| Skin Issues v2 (acne, blackheads, dark spots, pores, wrinkles) | Problem head: train / val / test | https://www.kaggle.com/datasets/ahmedismaiil/skin-issues-version-2-dataset-balanced |
+| Facial Skin Analysis and Type Classification | Skin-type head: train / val / test; 200 labeled faces as full-face evaluation only | https://www.kaggle.com/datasets/killa92/facial-skin-analysis-and-type-classification |
 
-Datasets are **not** redistributed in this repo. Limits of each dataset and what they can and cannot prove are listed in `PRD.md` Section 5.
+Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in `PRD.md` §5.
 
 ## Repository Layout
 
 ```
-multi-condition-skin-grading/
+skinsight/
 ├── README.md
-├── requirements.txt            # reference list of every package used across notebooks
-├── notebooks/                  # each notebook is self-contained and runs top-to-bottom on Kaggle
-│   ├── 01_eda.ipynb                       # Phase 1: audit + condition selection
-│   ├── 02_splits.ipynb                    # Phase 2: leak-safe split + split_manifest.json
-│   ├── 03_baseline_resnet18.ipynb         # Phase 3
-│   ├── 04_model_dev.ipynb                 # Phase 4: multi-head model + losses, sanity-checked on
-│   │                                       # synthetic data (CPU, no GPU needed) — the canonical
-│   │                                       # version of these cells, copied into notebooks below
-│   ├── 05_multihead_<backbone>_<loss>.ipynb   # Phase 5, one per grid cell (6 notebooks)
-│   ├── 06_ablations.ipynb                 # Phase 6
-│   ├── 07_evaluation_val.ipynb            # Phase 7: metrics, bootstrap CIs, figures (validation)
-│   ├── 08_evaluation_test.ipynb           # Phase 8: the one-time locked test evaluation
-│   ├── 09_gradcam.ipynb                   # Phase 9
-│   ├── 10_external_eval.ipynb             # Phase 10 (ACNE04-v2, Skin Defects)
-│   └── 11_bias_audit_scin.ipynb           # Phase 11
-├── app/                         # the only code that isn't a notebook — runs locally, not on Kaggle
-│   ├── streamlit_app.py         # Phase 12 demo; loads a checkpoint downloaded from Kaggle
-│   └── infer.py                 # Phase 12 CLI: image or folder in, scores out
+├── requirements.txt          # every package used across notebooks and the app
+├── notebooks/                # each notebook is self-contained and runs top to bottom on Kaggle
+│   ├── 01_eda.ipynb          # killa92 audit (done)
+│   ├── 02_data.ipynb         # audit, clean, face crop, splits, full-face eval set
+│   ├── 03_train.ipynb        # one training notebook, EXPERIMENT selects the run
+│   ├── 04_evaluate.ipynb     # comparison, full-face, shortcut check, errors, Grad-CAM, test
+│   └── references_notebook/  # course lab notebooks, style reference only
+├── app/
+│   ├── streamlit_app.py      # demo app, runs on CPU with the best .keras model
+│   └── knowledge_base.json   # causes and care tips per problem and skin type, with sources
 ├── data/
-│   └── splits/                 # train.csv, val.csv, test.csv, split_manifest.json —
-│                                # produced by 02_splits.ipynb on Kaggle, downloaded and
-│                                # committed here so every later notebook reads the same split
-└── outputs/                    # gitignored locally: figures/tables downloaded from Kaggle for the report
+│   └── splits/               # split CSVs + split_manifest.json from 02_data, committed
+└── outputs/                  # figures and tables downloaded from Kaggle (gitignored)
 ```
 
-There is deliberately no `src/` package. Kaggle is the experiment environment (separate from this GitHub repo, which is the submission/documentation archive), so every notebook is self-contained: it installs what it needs, redefines the small pieces it depends on (seeding, device resolution, dataset class, model, losses), and runs independently. This trades some duplication across notebooks for simplicity — there is no package to keep in sync with a separate execution environment. The one exception is `app/streamlit_app.py`, which cannot run as a notebook and must therefore contain its own copy of whatever model class definition matches the checkpoint it loads.
+There is no `src/` package: Kaggle is the experiment environment and this repo is the submission archive, so every notebook installs and defines what it needs. The app is the only real `.py` file.
 
-## Setup
+## Running on Kaggle
 
-Nothing to install locally to run experiments — training happens on Kaggle. `requirements.txt` lists every package used across notebooks; each notebook's first cell installs only what Kaggle doesn't already provide (Kaggle's base image ships `torch`, `numpy`, `pandas`, `scikit-learn`, `matplotlib`, `seaborn`, `tqdm`; a notebook typically only needs to add `timm`, `albumentations`, `pytorch-grad-cam`, `iterative-stratification`, and `imagehash`).
+1. Create a notebook. Accelerator: **None (CPU)** for `02_data`, **GPU T4** for `03_train`. Turn internet on (pip install, ImageNet weights).
+2. **Add Input** the datasets the notebook needs (both datasets for `02_data`), and the output of the previous notebook for `03_train` and `04_evaluate`.
+3. Run all. In `02_data`, read the Gate summary, fill in `DECISIONS`, run all again.
+4. In `03_train`, set `EXPERIMENT`, run the dry-run cell, review it, then set `RUN_FULL_TRAINING = True`. **Save Version** after each run; that version is the record of the experiment.
+5. Download what belongs in git (`data/splits/`, small figures and tables) into this repo.
 
-To run the Streamlit app locally:
+## Running the App
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -105,53 +106,25 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-## Running on Kaggle
-
-1. Create a Kaggle Notebook. **Settings → Accelerator → GPU** (T4 x2 or P100), and enable internet access (needed for the pip-install cell and for `timm` to fetch ImageNet-pretrained weights).
-2. **Add Data** and attach whichever dataset(s) that notebook needs:
-   - `killa92/facial-skin-analysis-and-type-classification` — training/val/test
-   - `karmagames/acne04-v2` — external eval, acne head only
-   - `trainingdatapro/skin-defects-acne-redness-and-bags-under-the-eyes` — sanity check
-   - SCIN is not on Kaggle; it must be fetched separately per the [SCIN GitHub README](https://github.com/google-research-datasets/scin) and uploaded as a private Kaggle dataset if needed.
-     Kaggle mounts each at `/kaggle/input/<dataset-slug>/`.
-3. Copy the matching notebook from `notebooks/` into the Kaggle notebook and run it top to bottom.
-4. Kaggle sessions are time-limited and can be interrupted — every training notebook checkpoints every epoch and can resume from the last checkpoint in `/kaggle/working/`.
-5. Download the notebook's outputs (`/kaggle/working/`: checkpoints, figures, `split_manifest.json`, prediction parquet files) via Kaggle's Output panel, and copy the ones that belong in git (`data/splits/*.csv`, `split_manifest.json`, small figures/tables for the report) back into this repo.
-
-## Usage
-
-Run the notebooks in this order (matches the phases in `agent.md`):
-
-1. `01_eda.ipynb` — audit the raw dataset, confirm the label schema against what the proposal assumes, apply the condition-selection rule (PRD §7.1). Stop at the Phase 1 Gate before fixing the final 6 conditions.
-2. `02_splits.ipynb` — pHash-grouped, multilabel-stratified 70/15/15 split. Produces `data/splits/{train,val,test}.csv` and `split_manifest.json` (with a SHA-256 per file) — download and commit these; every later notebook verifies against this hash and refuses to run on a mismatch.
-3. `03_baseline_resnet18.ipynb` — single-output ResNet-18 baseline. Has a dry-run cell (one batch forward/backward, 50-step overfit check, timing/memory estimate) that must be reviewed **before** running the full-training cell.
-4. `04_model_dev.ipynb` — multi-head model and losses, sanity-checked on synthetic data (CPU only).
-5. `05_multihead_<backbone>_<loss>.ipynb` — one notebook per cell of the {EfficientNet-B0, ResNet-50, ConvNeXt-Tiny} × {MSE, WCE} grid. Same dry-run-before-full-run discipline.
-6. `06_ablations.ipynb` — single-task vs multi-task, fine-tuning strategy, imbalance handling.
-7. `07_evaluation_val.ipynb` — metrics, bootstrap CIs, and report figures on validation, computed from saved `predictions_{split}.parquet` files.
-8. `08_evaluation_test.ipynb` — the one-time locked test evaluation.
-9. `09_gradcam.ipynb`, `10_external_eval.ipynb`, `11_bias_audit_scin.ipynb` — interpretability, cross-dataset, and bias analysis.
-10. `app/streamlit_app.py` — run locally against a checkpoint downloaded from Kaggle: `streamlit run app/streamlit_app.py`.
-
-Each training notebook logs per-epoch metrics (total + per-head loss, per-head val QWK/MAE/macro-F1, LR, epoch time) to a CSV in `/kaggle/working/` and plots them inline with matplotlib at the end of the run — simpler and more reliable on Kaggle than TensorBoard, whose logs don't survive past the session unless exported manually. Weights & Biases remains available as an opt-in for anyone who wants metrics to persist automatically across Kaggle sessions.
-
 ## Results
 
-Filled in after Phase 7. Test metrics are reported as mean ± std over 3 seeds, with 95% bootstrap CIs for the best model.
+Filled in after `04_evaluate`. Where several seeds were run, metrics are mean ± std.
 
-| Models                     | Loss      | Mean QWK | Mean MAE | Acne QWK |
-| -------------------------- | --------- | -------- | -------- | -------- |
-| ResNet-18 single-output    | CE        | –        | –        | –        |
-| EfficientNet-B0 multi-head | MSE / WCE | –        | –        | –        |
-| ResNet-50 multi-head       | MSE / WCE | –        | –        | –        |
-| ConvNeXt-Tiny multi-head   | MSE / WCE | –        | –        | –        |
+| Model | Problem macro-F1 | Skin-type macro-F1 | Full-face acne AUROC | CPU latency |
+| ----- | ---------------- | ------------------ | -------------------- | ----------- |
+| B0 | | n/a | | |
+| E1 | | n/a | | |
+| E2 | | | | |
+| E3 | | | | |
+| E5 | | | | |
 
 ## Limitations
 
-- Few samples at high severity levels for several conditions.
-- ACNE04-v2 validates only the acne head, on a different grading scale.
-- SCIN has no severity labels, the skin-tone audit uses proxy metrics.
-- Dark skin tones are underrepresented in the training data.
+- One label per training image: the app names the dominant problem, not every problem on the face.
+- Problem images are partly close-ups while users upload full faces; measured on the full-face set and stated in the report.
+- Image sources, labelers, and licenses of the datasets are partly unknown (`PRD.md` §5).
+- No skin-tone labels in either dataset; the skin-tone audit uses self-annotated proxy labels on 200 images.
+- Not a diagnosis tool; no disease classes.
 
 ## Team
 
