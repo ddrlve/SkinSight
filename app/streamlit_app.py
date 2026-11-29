@@ -33,6 +33,7 @@ CFG = {
     "min_skin_share": 0.20,  # porsi piksel mirip kulit, hanya peringatan
     "preview_px": 340,       # lebar maksimal gambar di cropper (muat di layar ponsel)
     "face_share": 0.50,      # wajah selebar ini dari area = foto wajah utuh, hanya peringatan
+    "max_products": 5,       # produk yang bisa dicek sekaligus
     "typo_cutoff": 0.85,     # kemiripan minimal untuk menebak salah ketik ("parfume" -> "parfum")
 }
 
@@ -165,19 +166,44 @@ def closest(names: set[str], table: list[dict]) -> dict | None:
     return None
 
 
-def check_ingredients(text: str, table: list[dict]) -> dict:
-    """Cocokkan tiap bahan di label. Return bahan yang ditemukan, tebakan salah ketik, dan yang tidak dikenali."""
-    found, guessed, unknown = [], {}, []
+def lookup_inci(part: str, inci: dict) -> list | None:
+    """Cari satu bahan di kamus INCI: nama utuh dulu, lalu nama di dalam atau di luar kurung."""
+    whole = " ".join(re.sub(r"\d+([.,]\d+)?\s*%", " ", part.lower()).split()).strip(" .*:-")
+    for name in [whole, *sorted(names_in(part), key=len, reverse=True)]:
+        if name in inci["index"]:
+            return inci["entries"][inci["index"][name]]
+    return None
+
+
+def check_ingredients(text: str, table: list[dict], inci: dict) -> dict:
+    """Periksa satu label: bahan di tabel kami, fungsi dari kamus INCI, tebakan salah ketik, dan yang tidak ada."""
+    found, guessed, listed, unknown = [], {}, [], []
     parts = split_list(text)
     for part in parts:
         names = names_in(part)
         hits = [entry for entry in table if matches(names, entry)]
-        if not hits and (guess := closest(names, table)):
+        record = lookup_inci(part, inci)
+        # salah ketik hanya ditebak kalau nama itu memang tidak ada ("retinal" bukan salah ketik "retinol")
+        if not hits and not record and (guess := closest(names, table)):
             guessed[part], hits = guess["name"]["en"], [guess]
-        if not hits:
+        if record or hits:
+            listed.append((part, record[1] if record else []))
+        else:
             unknown.append(part)
         found += [entry for entry in hits if entry not in found]
-    return {"found": found, "guessed": guessed, "unknown": unknown, "total": len(parts)}
+    return {"found": found, "guessed": guessed, "listed": listed, "unknown": unknown, "total": len(parts)}
+
+
+def combine_routine(reports: dict[str, dict], problem: str) -> dict:
+    """Gabungkan beberapa produk: bahan relevan, peringatan, dan bahan keras, masing-masing dengan nama produknya."""
+    where: dict[str, list] = {}
+    for product, report in reports.items():
+        for entry in report["found"]:
+            where.setdefault(entry["name"]["en"], [entry, []])[1].append(product)
+    items = list(where.values())
+    return {"relevant": [(e, p) for e, p in items if problem in e["helps"]],
+            "cautions": [(e, p) for e, p in items if "caution" in e or "pregnancy" in e],
+            "strong": [(e, p) for e, p in items if e.get("strong")]}
 
 
 # ---------------- UI ----------------
@@ -377,55 +403,107 @@ def label(entry: dict) -> str:
     return en if local == en else f"{en} ({local})"
 
 
-def ingredient_lines(entries: list[dict], key: str) -> None:
-    """Daftar 'nama: keterangan' untuk bahan yang ditemukan."""
-    bullets([f"**{label(entry)}**: {tr(entry[key])}" for entry in entries])
+@st.cache_resource(show_spinner=False)
+def load_inci(path: str) -> dict:
+    """Kamus INCI (nama bahan dan fungsinya), dimuat sekali."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def show_ingredient_report(text: str, problem: str) -> None:
-    """Hasil cek satu daftar ingredients untuk satu masalah."""
-    report = check_ingredients(text, KB["ingredients"])
-    found = report["found"]
-    relevant = [entry for entry in found if problem in entry["helps"]]
-    others = [entry for entry in found if entry not in relevant and "note" in entry]
+def label(entry: dict) -> str:
+    """Nama bahan: INCI, ditambah nama Indonesia kalau berbeda."""
+    en, local = entry["name"]["en"], tr(entry["name"])
+    return en if local == en else f"{en} ({local})"
+
+
+def show_routine(reports: dict[str, dict], problem: str) -> None:
+    """Ringkasan gabungan: yang relevan untuk masalah, dan yang perlu diperhatikan."""
+    routine = combine_routine(reports, problem)
+    several = len(reports) > 1
+    source = lambda products: f" [{', '.join(products)}]" if several else ""
+    if several:
+        st.markdown(f"## {t('ing_routine')}")
     st.markdown(f"### {t('ing_match', problem=tr(KB['problems'][problem]['name']))}")
-    if relevant:
-        ingredient_lines(relevant, "note")
+    if routine["relevant"]:
+        bullets([f"**{label(e)}**{source(p)}: {tr(e['note'])}" for e, p in routine["relevant"]])
     else:
         st.info(t("ing_none"))
-    if others:
-        st.markdown(f"**{t('ing_other')}**")
-        ingredient_lines(others, "note")
-    cautions = [f"**{label(entry)}**: {tr(entry[key])}" for entry in found
-                for key in ("pregnancy", "caution") if key in entry]
-    strong = [entry["name"]["en"] for entry in found if entry.get("strong")]
-    if len(strong) >= 2:
-        cautions.append(t("ing_stack", names=", ".join(strong)))
+    cautions = [f"**{label(e)}**{source(p)}: {tr(e[key])}" for e, p in routine["cautions"]
+                for key in ("pregnancy", "caution") if key in e]
+    if len(routine["strong"]) >= 2 or any(len(p) > 1 for _, p in routine["strong"]):
+        names = ", ".join(f"{e['name']['en']}{source(p)}" for e, p in routine["strong"])
+        cautions.append(t("ing_stack", names=names))
     if cautions:
         st.warning(f"**{t('ing_caution')}**" + "".join(f"\n- {line}" for line in cautions))
+
+
+def show_product(report: dict, inci: dict) -> None:
+    """Rincian satu produk: bahan lain di tabel kami, fungsi semua bahan, dan yang tidak ditemukan."""
+    notes = [entry for entry in report["found"] if "note" in entry]
+    bullets([f"**{label(entry)}**: {tr(entry['note'])}" for entry in notes])
+    if report["listed"]:
+        st.markdown(f"**{t('ing_functions')}**")
+        none = t("ing_no_function")
+        bullets([f"**{part}**: {', '.join(tr(inci['functions'][f]) for f in funcs) or none}"
+                 for part, funcs in report["listed"]])
     for typed, name in report["guessed"].items():
         st.caption(t("ing_guess", typed=typed, name=name))
     if report["unknown"]:
         st.caption(t("ing_unknown", names=", ".join(report["unknown"])))
-    known = report["total"] - len(report["unknown"])
-    st.caption(t("ing_limit", known=known, total=report["total"]))
-    if found:
-        with st.expander(t("sources")):
-            for key in dict.fromkeys(key for entry in found for key in entry["sources"]):
-                st.markdown(f"- [{KB['sources'][key]['title']}]({KB['sources'][key]['url']})")
+    st.caption(t("ing_limit", known=report["total"] - len(report["unknown"]), total=report["total"]))
+
+
+def show_ingredient_report(products: dict[str, str], problem: str) -> None:
+    """Hasil cek satu rutinitas (satu atau beberapa produk) untuk satu masalah."""
+    inci = load_inci(str(APP_DIR / "inci.json"))
+    reports = {name: check_ingredients(text, KB["ingredients"], inci) for name, text in products.items()}
+    show_routine(reports, problem)
+    st.markdown(f"### {t('ing_per_product')}")
+    for name, report in reports.items():
+        with st.expander(name, expanded=len(reports) == 1):
+            show_product(report, inci)
+    st.caption(t("ing_functions_note"))
+    used = dict.fromkeys(key for report in reports.values() for entry in report["found"] for key in entry["sources"])
+    with st.expander(t("sources")):
+        for key in used:
+            st.markdown(f"- [{KB['sources'][key]['title']}]({KB['sources'][key]['url']})")
+        st.markdown(f"- [{inci['_source']['title']}]({inci['_source']['url']})")
+
+
+def product_inputs() -> dict[str, str]:
+    """Kotak input per produk (1 sampai batas). Return {nama produk: daftar bahan} yang terisi."""
+    st.session_state.setdefault("product_count", 1)
+    products = {}
+    for n in range(1, st.session_state.product_count + 1):
+        with st.container(border=True):
+            st.markdown(f"**{t('ing_product', n=n)}**")
+            name = st.text_input(t("ing_name"), key=f"product_name_{n}")
+            text = st.text_area(t("ing_input"), height=100, key=f"product_text_{n}",
+                                placeholder="Aqua, Glycerin, Salicylic Acid, Parfum")
+        if text.strip():
+            title = name.strip() or t("ing_product", n=n)
+            products[title if title not in products else f"{title} ({n})"] = text
+    left, right = st.columns(2)
+    count = st.session_state.product_count
+    if left.button(t("ing_add"), width="stretch", disabled=count >= CFG["max_products"]):
+        st.session_state.product_count += 1
+        st.rerun()
+    if right.button(t("ing_remove"), width="stretch", disabled=count <= 1):
+        st.session_state.product_count -= 1
+        st.rerun()
+    return products
 
 
 def ingredient_section() -> None:
-    """Tab cek ingredients: pilih masalah, tempel daftar, lihat yang relevan dan yang perlu diwaspadai."""
+    """Tab cek ingredients: pilih masalah, isi satu atau beberapa produk, cek rutinitas."""
     st.caption(t("ing_help"))
     result = st.session_state.get("result")
     default = int(np.argmax(result["probs"])) if result else 0   # ikut hasil foto terakhir
     problem = st.selectbox(t("ing_problem"), CFG["classes"], index=default,
                            format_func=lambda key: tr(KB["problems"][key]["name"]))
-    text = st.text_area(t("ing_input"), height=140, placeholder="Aqua, Glycerin, Salicylic Acid, Parfum")
-    if st.button(t("ing_check"), width="stretch"):
-        if text.strip():
-            show_ingredient_report(text, problem)
+    products = product_inputs()
+    if st.button(t("ing_check"), type="primary", width="stretch"):
+        if products:
+            show_ingredient_report(products, problem)
         else:
             st.info(t("ing_empty"))
 

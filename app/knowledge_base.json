@@ -860,8 +860,8 @@
       "en": "Check ingredients"
     },
     "ing_help": {
-      "id": "Tempel daftar ingredients dari kemasan, atau ketik satu nama bahan. Bisa bahasa Indonesia atau Inggris. App mencocokkannya dengan tabel kecil bersumber AAD dan jurnal dermatologi. Ini pencocokan nama, bukan model AI.",
-      "en": "Paste the ingredient list from a package, or type one ingredient. Indonesian or English both work. The app matches it against a small table based on AAD pages and dermatology journals. This is name matching, not an AI model."
+      "id": "Masukkan daftar ingredients tiap produk, sampai 5 produk, lalu cek satu rutinitas sekaligus. Bisa bahasa Indonesia atau Inggris. Ini pencocokan nama dengan kamus bahan, bukan model AI.",
+      "en": "Enter the ingredient list of each product, up to 5, and check your routine at once. Indonesian or English both work. This is name matching against an ingredient dictionary, not an AI model."
     },
     "ing_input": {
       "id": "Daftar ingredients, dipisah koma",
@@ -872,8 +872,8 @@
       "en": "Problem you want to care for"
     },
     "ing_check": {
-      "id": "Cek produk",
-      "en": "Check product"
+      "id": "Cek rutinitas",
+      "en": "Check routine"
     },
     "ing_empty": {
       "id": "Tempel daftar ingredients dulu.",
@@ -884,8 +884,8 @@
       "en": "Relevant ingredients for: {problem}"
     },
     "ing_none": {
-      "id": "Tabel ini tidak menemukan bahan yang relevan untuk masalah itu. Belum tentu produknya tidak berguna.",
-      "en": "This table found no relevant ingredient for that problem. The product may still be useful."
+      "id": "Tidak ada bahan dari tabel kami yang relevan untuk masalah itu. Belum tentu produknya tidak berguna.",
+      "en": "No ingredient from our table is relevant to that problem. The product may still be useful."
     },
     "ing_other": {
       "id": "Bahan lain yang dikenali",
@@ -896,12 +896,12 @@
       "en": "Take care"
     },
     "ing_stack": {
-      "id": "Ada {names} dalam satu daftar. Bahan seperti ini bisa mengeringkan atau mengiritasi kulit. AAD menyarankan hindari eksfolian yang mengeringkan dan terlalu banyak produk sekaligus. Cek juga produk lain yang kamu pakai.",
-      "en": "This list has {names}. Ingredients like these can dry or irritate skin. AAD advises against drying exfoliants and too many products at once. Check your other products too."
+      "id": "Bahan yang bisa mengeringkan atau mengiritasi: {names}. AAD menyarankan hindari eksfolian yang mengeringkan dan terlalu banyak produk sekaligus.",
+      "en": "Ingredients that can dry or irritate skin: {names}. AAD advises against drying exfoliants and too many products at once."
     },
     "ing_limit": {
-      "id": "Dikenali {known} dari {total} bahan. Bahan yang tidak dikenali belum tentu aman. Kadar bahan tidak dibaca.",
-      "en": "Recognized {known} of {total} ingredients. Unrecognized ingredients are not proven safe. Amounts are not read."
+      "id": "{known} dari {total} bahan ada di kamus. Kadar bahan tidak dibaca.",
+      "en": "{known} of {total} ingredients are in the dictionary. Amounts are not read."
     },
     "tagline": {
       "id": "Lihat masalah kulit yang paling menonjol di satu area wajah.",
@@ -1140,8 +1140,44 @@
       "en": "\"{typed}\" was read as {name}. Check the spelling if this is wrong."
     },
     "ing_unknown": {
-      "id": "Tidak ada di tabel: {names}. Artinya belum dibahas, bukan berarti aman atau berbahaya.",
-      "en": "Not in the table: {names}. This means it is not covered, not that it is safe or harmful."
+      "id": "Tidak ditemukan di kamus: {names}. Cek ejaannya. Tidak ditemukan bukan berarti aman atau berbahaya.",
+      "en": "Not found in the dictionary: {names}. Check the spelling. Not found does not mean safe or harmful."
+    },
+    "ing_product": {
+      "id": "Produk {n}",
+      "en": "Product {n}"
+    },
+    "ing_name": {
+      "id": "Nama produk (opsional)",
+      "en": "Product name (optional)"
+    },
+    "ing_add": {
+      "id": "Tambah produk",
+      "en": "Add product"
+    },
+    "ing_remove": {
+      "id": "Hapus produk terakhir",
+      "en": "Remove last product"
+    },
+    "ing_routine": {
+      "id": "Gabungan semua produk",
+      "en": "All products together"
+    },
+    "ing_per_product": {
+      "id": "Rincian per produk",
+      "en": "Details per product"
+    },
+    "ing_functions": {
+      "id": "Semua bahan dan fungsinya",
+      "en": "All ingredients and their functions"
+    },
+    "ing_functions_note": {
+      "id": "Fungsi menurut inventaris kosmetik Uni Eropa (CosIng), lewat Open Beauty Facts (lisensi ODbL). Fungsi bukan bukti manfaat atau keamanan.",
+      "en": "Functions from the EU cosmetic inventory (CosIng), via Open Beauty Facts (ODbL license). A listed function does not prove benefit or safety."
+    },
+    "ing_no_function": {
+      "id": "tidak tercantum",
+      "en": "not listed"
     }
   }
 }
