@@ -61,3 +61,12 @@ Thumbs.db
 # downloaded Kaggle runs (contain dataset face images)
 notebooks/*runned*.ipynb
 notebooks/[0-9][0-9]-*.ipynb
+notebooks/*run*.ipynb
+notebooks/evaluate-*.ipynb
+
+# model files in the app folder (add the final model with git add -f when deploying)
+app/models/
+.playwright-mcp/
+
+# executed notebooks for the course submission (contain dataset face images)
+submission/*.ipynb

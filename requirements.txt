@@ -10,4 +10,5 @@ Pillow
 matplotlib
 seaborn
 streamlit
+streamlit-cropper    # crop box in the app
 wandb                # optional

@@ -1,0 +1,8 @@
+# packages for the app only (Streamlit Community Cloud reads this file next to streamlit_app.py)
+tensorflow-cpu==2.20.*
+keras==3.13.2   # same version that saved the model on Kaggle
+streamlit==1.52.*
+streamlit-cropper==0.3.1
+opencv-python-headless>=4.8,<5
+numpy
+Pillow

@@ -82,7 +82,10 @@ skinsight/
 │   └── references_notebook/  # course lab notebooks, style reference only
 ├── app/
 │   ├── streamlit_app.py      # demo app, runs on CPU with the best .keras model
+│   ├── requirements.txt      # packages for the app only
 │   └── knowledge_base.json   # causes and care tips per problem and skin type, skin-type questions, with sources
+├── submission/               # executed notebooks for grading (notebooks gitignored, contain faces)
+├── fullface/                 # plan for the later full-face version, not built
 ├── data/
 │   └── splits/               # split CSVs + split_manifest.json from 02_data, committed
 └── outputs/                  # figures and tables downloaded from Kaggle (gitignored)
@@ -100,23 +103,35 @@ There is no `src/` package: Kaggle is the experiment environment and this repo i
 
 ## Running the App
 
+1. Download `04_evaluate/models/E1_float32.keras` from the notebook 04 output on Kaggle and put it in `app/models/`.
+2. Install and run (Python 3.11 or 3.12):
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r app/requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
+The app (Indonesian and English): upload or take a photo, select one skin area, answer two skin-type questions, then read the dominant visible problem, a Grad-CAM heatmap, and care tips based on American Academy of Dermatology pages (`app/knowledge_base.json`). A second tab checks a pasted ingredient list against a small sourced table (name matching, not a model, no brands).
+
+**Deploy (Streamlit Community Cloud):** push the repo to GitHub including the model (`git add -f app/models/E1_float32.keras`), create an app on share.streamlit.io with main file `app/streamlit_app.py`.
+
 ## Results
 
-Filled in after `04_evaluate`. Where several seeds were run, metrics are mean ± std.
+Test set: 557 images, one per source photo, used once. Model chosen on validation (E1). One seed per run, 95% bootstrap CI.
 
-| Model | Problem macro-F1 | Skin-type macro-F1 | Full-face acne AUROC | CPU latency |
-| ----- | ---------------- | ------------------ | -------------------- | ----------- |
-| B0 | | n/a | | |
-| E1 | | n/a | | |
-| E2 | | | | |
-| E3 | | | | |
-| E5 | | | | |
+| Model | Change | Val macro-F1 | Test macro-F1 [95% CI] | Test accuracy | Full-face acne AUROC | CPU latency (Kaggle) |
+| ----- | ------ | ------------ | ---------------------- | ------------- | -------------------- | -------------------- |
+| B0 | CNN from scratch | 0.751 | 0.683 [0.634, 0.729] | 0.799 | 0.661 | 33 ms |
+| **E1** | EfficientNetV2B0 | **0.929** | **0.874** [0.838, 0.908] | 0.907 | 0.690 | 341 ms |
+| E2 | E1 + skin-type head | 0.893 | 0.848 [0.809, 0.886] | 0.882 | 0.620 | 348 ms |
+| E3 | E1 without augmentation | 0.913 | 0.890 [0.854, 0.921] | 0.914 | 0.656 | 341 ms |
+| E5 | MobileNetV3Large | 0.917 | 0.868 [0.832, 0.901] | 0.905 | 0.704 | 204 ms |
+
+- Transfer learning is the clear gain: E1 beats B0 by 0.190 [0.140, 0.246] on test.
+- E1, E3 and E5 are close; augmentation helped on validation but not on test, so its effect is inconclusive.
+- On full-face photos only acne is clearly above chance (E1 AUROC 0.69; the other problems 0.46 to 0.54).
+- Skin type (E2) was not learnable: val macro-F1 0.37. The app uses a questionnaire.
 
 ## Limitations
 
