@@ -534,7 +534,7 @@ def photo_flow() -> None:
 
 def main() -> None:
     """Satu halaman dengan dua tab: analisis foto dan cek ingredients."""
-    st.set_page_config(page_title="SkinSight", page_icon="🔍", layout="centered")
+    st.set_page_config(page_title="SkinSight", page_icon=str(APP_DIR / "mochi.png"), layout="centered")
     st.markdown(STYLE, unsafe_allow_html=True)
     st.session_state.setdefault("lang", "id")
     st.session_state.setdefault("history", [])

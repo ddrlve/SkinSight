@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="830 55 290 250" role="img" aria-label="Mochi">
+<style>
+.t{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.line{fill:none;stroke:#3B2A2C;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+
+.bob{animation:bob 2.8s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.shadow{transform-box:fill-box;transform-origin:center;animation:shadow 2.8s ease-in-out infinite alternate}
+@keyframes shadow{from{transform:scaleX(1);opacity:.18}to{transform:scaleX(.88);opacity:.12}}
+
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+
+.lens{transform-box:view-box;transform-origin:1010px 214px;animation:look 3.4s ease-in-out infinite alternate}
+@keyframes look{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+
+.wave{transform-box:view-box;transform-origin:868px 214px;animation:wave 1.4s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(0)}to{transform:rotate(-16deg)}}
+
+.leaf{transform-box:view-box;transform-origin:940px 108px;animation:leaf 2.2s ease-in-out infinite alternate}
+@keyframes leaf{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+
+.glint{transform-box:fill-box;transform-origin:center;animation:glint 3.4s ease-in-out infinite}
+@keyframes glint{0%,60%,100%{opacity:0;transform:scale(.4)}75%{opacity:1;transform:scale(1)}}
+
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{0%{opacity:0;transform:translateY(8px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}
+
+@media (prefers-reduced-motion:reduce){.bob,.shadow,.eye,.lens,.wave,.leaf,.glint,.float{animation:none}}
+</style>
+<g class="bob">
+  <!-- leaf sprout -->
+  <g class="leaf">
+    <path class="line" d="M940 112 C 940 100, 941 92, 944 84"/>
+    <path d="M944 86 C 954 66, 978 64, 986 70 C 980 88, 960 96, 944 86 Z" fill="#9CCB86" stroke="#3B2A2C" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M948 84 C 960 78, 970 74, 978 72" fill="none" stroke="#6FA35A" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- waving arm (behind body) -->
+  <g class="wave">
+    <path d="M872 214 C 852 206, 842 190, 846 176" fill="none" stroke="#3B2A2C" stroke-width="15" stroke-linecap="round"/>
+    <path d="M872 214 C 852 206, 842 190, 846 176" fill="none" stroke="#FFCFAE" stroke-width="9" stroke-linecap="round"/>
+  </g>
+
+  <!-- body -->
+  <path d="M940 110 C 1002 110, 1030 154, 1030 206 C 1030 254, 992 276, 940 276 C 888 276, 850 254, 850 206 C 850 154, 878 110, 940 110 Z" fill="#FFD7BB" stroke="#3B2A2C" stroke-width="3.5"/>
+  <path d="M880 150 C 892 132, 910 122, 930 120" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+
+  <!-- feet -->
+  <ellipse cx="910" cy="280" rx="16" ry="9" fill="#FFCFAE" stroke="#3B2A2C" stroke-width="3.5"/>
+  <ellipse cx="970" cy="280" rx="16" ry="9" fill="#FFCFAE" stroke="#3B2A2C" stroke-width="3.5"/>
+
+  <!-- face -->
+  <g class="eye"><ellipse cx="912" cy="190" rx="7" ry="9.5" fill="#3B2A2C"/><circle cx="914.5" cy="186" r="2.6" fill="#FFFFFF"/></g>
+  <g class="eye"><ellipse cx="966" cy="190" rx="7" ry="9.5" fill="#3B2A2C"/><circle cx="968.5" cy="186" r="2.6" fill="#FFFFFF"/></g>
+  <ellipse cx="894" cy="214" rx="13" ry="7.5" fill="#F79A9A" opacity=".55"/>
+  <ellipse cx="984" cy="214" rx="13" ry="7.5" fill="#F79A9A" opacity=".55"/>
+  <path d="M927 210 C 932 222, 946 222, 951 210 Z" fill="#C8524F" stroke="#3B2A2C" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="998" cy="232" r="2.4" fill="#E58A7A"/>
+  <circle cx="1006" cy="224" r="1.8" fill="#E58A7A"/>
+
+  <!-- arm holding the magnifying glass -->
+  <g class="lens">
+    <path d="M1008 216 C 1028 212, 1040 200, 1046 186" fill="none" stroke="#3B2A2C" stroke-width="15" stroke-linecap="round"/>
+    <path d="M1008 216 C 1028 212, 1040 200, 1046 186" fill="none" stroke="#FFCFAE" stroke-width="9" stroke-linecap="round"/>
+    <path d="M1048 182 L 1062 160" stroke="#8C5E3C" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="1080" cy="130" r="32" fill="#E8F5F7" fill-opacity=".75" stroke="#3B2A2C" stroke-width="6"/>
+    <circle cx="1080" cy="130" r="23" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="18 120" stroke-linecap="round" transform="rotate(200 1080 130)"/>
+    <path class="glint" d="M1094 112 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#FFFFFF"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+# disalin otomatis oleh scripts/sync-data.mjs
+public/data/
+public/ort/
+public/mediapipe/
+tests/fixtures/
