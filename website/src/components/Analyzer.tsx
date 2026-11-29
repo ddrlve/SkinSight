@@ -55,7 +55,7 @@ export function Analyzer() {
   const percent = Math.round(model.progress * 100);
 
   return (
-    <section className="tool glass-card" id="cek" ref={top}>
+    <section className="tool" id="cek" ref={top}>
       <ol className="stepper">
         {steps.map((label, index) => (
           <li key={label} data-state={index === step ? "now" : index < step ? "done" : "next"}>

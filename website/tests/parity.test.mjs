@@ -6,7 +6,7 @@ import { test } from "node:test";
 import * as ort from "onnxruntime-web";
 import { gradCam } from "../src/lib/gradcam.ts";
 import { lanczosResize, sharpness, skinShare, toModelInput } from "../src/lib/image.ts";
-import { checkIngredients } from "../src/lib/ingredients.ts";
+import { checkIngredients, fitOf } from "../src/lib/ingredients.ts";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url));
 const json = (path) => JSON.parse(read(path).toString("utf8"));
@@ -44,8 +44,20 @@ test("cek ingredients sama dengan Python", { skip }, () => {
   for (const item of json("fixtures/ingredients.json")) {
     const report = checkIngredients(item.text, table, inci);
     assert.deepEqual(
-      { text: item.text, found: report.found.map((e) => e.name.en), guessed: report.guessed, listed: report.listed, unknown: report.unknown, total: report.total },
+      { text: item.text, found: report.found.map((e) => e.name.en), guessed: report.guessed, similar: report.similar, listed: report.listed, unknown: report.unknown, total: report.total },
       item,
     );
   }
+});
+
+test("kecocokan hanya dari bahan yang ada", () => {
+  const table = json("../../app/knowledge_base.json").ingredients;
+  const inci = json("../../app/inci.json");
+  const sun = fitOf(checkIngredients("Water, Ethylhexyl Triazone, Niacinamide, Sodium Hyaluronate", table, inci));
+  assert.deepEqual(sun.problems.map((p) => [p.key, p.uv]), [["dark_spots", true], ["wrinkles", true]]);
+  assert.equal(sun.types.find((t) => t.kind === "dry").status, "good");
+  assert.equal(sun.types.find((t) => t.kind === "sensitive").status, "unknown");
+  const strong = fitOf(checkIngredients("Retinol, Parfum, Salicylic Acid", table, inci));
+  assert.deepEqual(strong.types.filter((t) => t.status === "care").map((t) => t.kind), ["sensitive", "pregnant"]);
+  assert.deepEqual(fitOf(checkIngredients("Water", table, inci)).problems, []);
 });

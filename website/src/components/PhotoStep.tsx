@@ -1,6 +1,7 @@
 "use client";
 import { useState, type DragEvent } from "react";
 import { useI18n } from "@/lib/i18n";
+import { Camera } from "./Camera";
 
 const MAX_SIDE = 2560; // foto besar diperkecil supaya ringan di HP
 
@@ -22,6 +23,7 @@ export function PhotoStep({ onPhoto }: { onPhoto: (canvas: HTMLCanvasElement) =>
   const { w, u } = useI18n();
   const [over, setOver] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [camera, setCamera] = useState(false);
 
   async function open(file?: File | null) {
     if (!file) return;
@@ -39,26 +41,13 @@ export function PhotoStep({ onPhoto }: { onPhoto: (canvas: HTMLCanvasElement) =>
     open(event.dataTransfer.files[0]);
   };
 
-  const input = (label: string, className: string, capture?: "user") => (
-    <label className={`button ${className}`}>
-      {label}
-      <input
-        type="file"
-        className="visually-hidden"
-        accept="image/jpeg,image/png,image/webp"
-        capture={capture}
-        onChange={(event) => {
-          open(event.target.files?.[0]);
-          event.target.value = "";
-        }}
-      />
-    </label>
-  );
-
   return (
     <div className="step">
       <h2>{w("photo_title")}</h2>
       <p className="muted">{u("photo_tips")}</p>
+      {camera ? (
+        <Camera onShot={(file) => { setCamera(false); open(file); }} onClose={() => setCamera(false)} />
+      ) : (
       <div
         className="dropzone"
         data-over={over}
@@ -67,11 +56,16 @@ export function PhotoStep({ onPhoto }: { onPhoto: (canvas: HTMLCanvasElement) =>
         onDrop={drop}
       >
         <p className="drop-hint">{w("photo_drop")}</p>
-        <div className="actions">
-          {input(w("photo_pick"), "primary")}
-          {input(w("photo_camera"), "", "user")}
+        <div className="actions center">
+          <label className="button primary">
+            {w("photo_pick")}
+            <input type="file" className="visually-hidden" accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => { open(event.target.files?.[0]); event.target.value = ""; }} />
+          </label>
+          <button type="button" className="button" onClick={() => setCamera(true)}>{w("photo_camera")}</button>
         </div>
       </div>
+      )}
       {failed && <p className="notice danger" role="alert">{u("bad_file")}</p>}
     </div>
   );

@@ -63,12 +63,14 @@ def ingredient_fixtures() -> None:
         "Salicylik Acid, niacinamid, parfume, Retinal, Retinyl Palmitate, BHA, ha, xyzabc",
         "Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Ceramide NP, Alcohol Denat., Sodium Hyaluronate",
         "benzoyl peroxid, adapalen, glycolik acid, kojic acid, azelaic  acid, ascorbyl glucoside", "",
+        "Centella Asiatica Extract, Camellia Sinensis Leaf Extract, Aloe Barbadensis Extract, Snail Secretion Filtrate, Madecassoside",
     ]
     cases = []
     for text in labels:
         report = ui.check_ingredients(text, table, inci)
         cases.append({"text": text, "found": [e["name"]["en"] for e in report["found"]],
                       "guessed": list(map(list, report["guessed"].items())),
+                      "similar": list(map(list, report["similar"].items())),
                       "listed": [[part, funcs] for part, funcs in report["listed"]],
                       "unknown": report["unknown"], "total": report["total"]})
     (OUT / "ingredients.json").write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")

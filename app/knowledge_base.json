@@ -1178,6 +1178,10 @@
     "ing_no_function": {
       "id": "tidak tercantum",
       "en": "not listed"
+    },
+    "ing_similar": {
+      "id": "\"{typed}\" tidak ada persis di kamus. Fungsi diambil dari nama yang mirip: {name}.",
+      "en": "\"{typed}\" is not in the dictionary as written. Functions come from a similar name: {name}."
     }
   }
 }

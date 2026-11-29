@@ -52,6 +52,14 @@ Gambar uji adalah potongan figure notebook dan derau acak. Uji ini membuktikan k
 
 Header COOP dan COEP di `next.config.ts` mengaktifkan multi-thread. Karena itu gambar atau skrip dari domain lain tidak bisa disisipkan tanpa header yang sesuai.
 
+## Keamanan
+
+`next.config.ts` memasang Content-Security-Policy, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, dan `Permissions-Policy` (kamera hanya untuk situs ini). Satu-satunya server luar yang boleh dihubungi adalah Open Beauty Facts untuk pencarian produk. Kalau menambah layanan luar, tambahkan domainnya di `connect-src`.
+
+## Kecocokan produk
+
+Tab cek ingredients menampilkan masalah dan tipe kulit yang didukung bahan dalam sebuah produk. Dasarnya hanya tabel bahan bersumber di `app/knowledge_base.json` dan fungsi `uv-filter` dari kamus INCI. Kadar dan pH tidak diketahui. Fitur ini hanya ada di website.
+
 ## Menambah model full face nanti
 
 Tambahkan file model dan metadata baru di `public/model/`, lalu keluaran berupa daftar temuan dengan kotak. Alur halaman tidak perlu diganti, tetapi tampilan hasil perlu menggambar kotak.

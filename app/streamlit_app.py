@@ -175,14 +175,27 @@ def lookup_inci(part: str, inci: dict) -> list | None:
     return None
 
 
+def family_inci(part: str, inci: dict) -> list | None:
+    """Kalau nama persis tidak ada: cari nama di kamus dengan dua kata awal dan kata akhir yang sama.
+    Contoh "Centella Asiatica Extract" menjadi "CENTELLA ASIATICA LEAF EXTRACT" (bagian tanaman berbeda)."""
+    words = " ".join(re.sub(r"\d+([.,]\d+)?\s*%", " ", part.lower()).split()).strip(" .*:-").split()
+    if len(words) < 3:
+        return None
+    head, tail = " ".join(words[:2]) + " ", " " + words[-1]
+    candidates = [key for key in inci["index"] if key.startswith(head) and key.endswith(tail) and "/" not in key]
+    return inci["entries"][inci["index"][min(candidates, key=lambda k: (len(k), k))]] if candidates else None
+
+
 def check_ingredients(text: str, table: list[dict], inci: dict) -> dict:
     """Periksa satu label: bahan di tabel kami, fungsi dari kamus INCI, tebakan salah ketik, dan yang tidak ada."""
-    found, guessed, listed, unknown = [], {}, [], []
+    found, guessed, similar, listed, unknown = [], {}, {}, [], []
     parts = split_list(text)
     for part in parts:
         names = names_in(part)
         hits = [entry for entry in table if matches(names, entry)]
         record = lookup_inci(part, inci)
+        if not hits and not record and (record := family_inci(part, inci)):
+            similar[part] = record[0]
         # salah ketik hanya ditebak kalau nama itu memang tidak ada ("retinal" bukan salah ketik "retinol")
         if not hits and not record and (guess := closest(names, table)):
             guessed[part], hits = guess["name"]["en"], [guess]
@@ -191,7 +204,8 @@ def check_ingredients(text: str, table: list[dict], inci: dict) -> dict:
         else:
             unknown.append(part)
         found += [entry for entry in hits if entry not in found]
-    return {"found": found, "guessed": guessed, "listed": listed, "unknown": unknown, "total": len(parts)}
+    return {"found": found, "guessed": guessed, "similar": similar, "listed": listed, "unknown": unknown,
+            "total": len(parts)}
 
 
 def combine_routine(reports: dict[str, dict], problem: str) -> dict:
@@ -445,6 +459,8 @@ def show_product(report: dict, inci: dict) -> None:
         none = t("ing_no_function")
         bullets([f"**{part}**: {', '.join(tr(inci['functions'][f]) for f in funcs) or none}"
                  for part, funcs in report["listed"]])
+    for typed, name in report["similar"].items():
+        st.caption(t("ing_similar", typed=typed, name=name))
     for typed, name in report["guessed"].items():
         st.caption(t("ing_guess", typed=typed, name=name))
     if report["unknown"]:

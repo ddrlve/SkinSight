@@ -1,17 +1,22 @@
+"use client";
+import { useId } from "react";
+
 // Ilustrasi contoh kulit per masalah (digambar, bukan foto dataset, karena lisensi foto dataset tidak jelas).
 // Posisi titik dibuat dari angka acak ber-seed, jadi gambar selalu sama di server dan browser.
 
+// Generator dibuat baru di setiap render, jadi urutan angkanya selalu sama (aman saat hydration).
 function random(seed: number) {
   let state = seed;
   return () => {
     state = (state * 16807) % 2147483647;
-    return state / 2147483647;
+    return Math.round((state / 2147483647) * 1000) / 1000;
   };
 }
 
 const SKIN = ["#f3c9ae", "#e9b596", "#f6d3bd"];
 
-function Acne({ r }: { r: () => number }) {
+function Acne({ seed }: { seed: number }) {
+  const r = random(seed);
   return (
     <>
       {Array.from({ length: 9 }, (_, i) => {
@@ -29,7 +34,8 @@ function Acne({ r }: { r: () => number }) {
   );
 }
 
-function Pores({ r }: { r: () => number }) {
+function Pores({ seed }: { seed: number }) {
+  const r = random(seed);
   return (
     <>
       {Array.from({ length: 70 }, (_, i) => {
@@ -44,7 +50,8 @@ function Pores({ r }: { r: () => number }) {
   );
 }
 
-function DarkSpots({ r }: { r: () => number }) {
+function DarkSpots({ seed }: { seed: number }) {
+  const r = random(seed);
   return (
     <>
       {Array.from({ length: 7 }, (_, i) => {
@@ -58,7 +65,8 @@ function DarkSpots({ r }: { r: () => number }) {
   );
 }
 
-function Wrinkles({ r }: { r: () => number }) {
+function Wrinkles({ seed }: { seed: number }) {
+  const r = random(seed);
   return (
     <>
       {Array.from({ length: 6 }, (_, i) => {
@@ -78,11 +86,10 @@ const DRAW = { acne: Acne, blackheads_pores: Pores, dark_spots: DarkSpots, wrink
 const SEED = { acne: 11, blackheads_pores: 23, dark_spots: 37, wrinkles: 41 };
 
 export function SkinSwatch({ problem, className, title }: { problem: keyof typeof DRAW; className?: string; title?: string }) {
-  const r = random(SEED[problem]);
   const Draw = DRAW[problem];
-  const id = `skin-${problem}`;
+  const id = useId();
   return (
-    <svg viewBox="0 0 160 160" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid slice" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <defs>
         <radialGradient id={id} cx="35%" cy="30%" r="85%">
           <stop offset="0%" stopColor={SKIN[2]} />
@@ -91,7 +98,7 @@ export function SkinSwatch({ problem, className, title }: { problem: keyof typeo
         </radialGradient>
       </defs>
       <rect width="160" height="160" fill={`url(#${id})`} />
-      <Draw r={r} />
+      <Draw seed={SEED[problem]} />
     </svg>
   );
 }
