@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { CLASSES, KB, useI18n, type Key } from "@/lib/i18n";
 import { checkIngredients, combineRoutine, fitOf, splitList, type Inci, type Ingredient, type Placed, type Report } from "@/lib/ingredients";
-import { FlashHeading, scrollToElement } from "@/lib/motion";
+import { RevealHeading, scrollToElement } from "@/lib/motion";
 import { ProductSearch } from "./ProductSearch";
 
 const MAX_PRODUCTS = 10;
@@ -102,7 +102,7 @@ export function IngredientChecker() {
   return (
     <div className="ingredients">
       <header className="page-head">
-        <FlashHeading as="h1" text={w("ing_title")} />
+        <RevealHeading as="h1" text={w("ing_title")} />
         <p>{w("ing_lead", { n: MAX_PRODUCTS })}</p>
       </header>
 

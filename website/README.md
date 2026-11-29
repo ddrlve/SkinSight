@@ -39,7 +39,7 @@ Hasil pada 2026-11-29:
 | --- | ----- |
 | ONNX vs Keras, input sama, 155 gambar | kelas teratas sama 155/155, selisih skor maksimal 0.0000026 |
 | Pipeline website (resize di JavaScript) vs app Python, 40 gambar | kelas teratas sama 40/40, selisih skor maksimal 0.0028 |
-| Cek ingredients, 7 label | sama persis |
+| Cek bahan, 7 label | sama persis |
 
 Gambar uji adalah potongan figure notebook dan derau acak. Uji ini membuktikan kesetaraan, bukan akurasi.
 

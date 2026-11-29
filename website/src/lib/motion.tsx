@@ -1,8 +1,8 @@
 "use client";
 // Gerak dari referensi design/:
-//   - kata judul menyala violet lalu merah muda saat masuk layar (BeautyStudio 8.10)
+//   - kata judul naik halus dari balik garis saat masuk layar (pengganti kedip warna BeautyStudio 8.10)
 //   - label tombol bergulir huruf per huruf saat disentuh kursor (BeautyStudio 8.7)
-//   - kartu langkah menumpuk, yang lama mengecil dan miring saat tertutup (BeautyStudio 8.14, versi ringan)
+//   - kartu langkah menumpuk, yang lama mengecil dan miring saat tertutup (BeautyStudio 8.14, versi ringan, hanya layar lebar)
 // Lenis menghaluskan scroll sedikit saja. Semua gerak mati kalau pengguna memilih "kurangi gerakan".
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -42,35 +42,28 @@ export function SmoothScroll() {
   return null;
 }
 
-/** Judul yang kata-katanya menyala bergantian saat pertama kali terlihat. */
-export function FlashHeading({ text, accent, as: Tag = "h2", id, className }: { text: string; accent?: string; as?: "h1" | "h2"; id?: string; className?: string }) {
+/** Judul yang kata-katanya naik pelan dari balik garis saat pertama kali terlihat.
+ *  Tiap kata dibungkus .word-mask (overflow hidden), jadi kata muncul seperti dari bawah garis teks. */
+export function RevealHeading({ text, accent, as: Tag = "h2", id, className }: { text: string; accent?: string; as?: "h1" | "h2"; id?: string; className?: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useGSAP(
     () => {
       if (reducedMotion()) return;
-      const words = gsap.utils.toArray<HTMLElement>(".word");
-      const style = getComputedStyle(document.documentElement);
-      gsap.fromTo(
-        words,
-        { opacity: 0 },
-        {
-          keyframes: [
-            { opacity: 1, color: style.getPropertyValue("--flash-a"), duration: 0.18 },
-            { color: style.getPropertyValue("--flash-b"), duration: 0.08 },
-            { color: "", duration: 0.2, clearProps: "color" },
-          ],
-          stagger: 0.09,
-          ease: "power2.out",
-          scrollTrigger: { trigger: ref.current, start: "top 90%", once: true },
-        },
-      );
+      gsap.from(".word", {
+        yPercent: 110,
+        opacity: 0,
+        duration: 1.1,
+        ease: "expo.out",
+        stagger: 0.06,
+        scrollTrigger: { trigger: ref.current, start: "top 88%", once: true },
+      });
     },
     { scope: ref, dependencies: [text, accent], revertOnUpdate: true },
   );
   const words = (value: string) =>
     value.split(" ").map((word, i) => (
       <span key={`${word}-${i}`}>
-        <span className="word">{word}</span>{" "}
+        <span className="word-mask"><span className="word">{word}</span></span>{" "}
       </span>
     ));
   return (
@@ -101,7 +94,8 @@ export function Roll({ text }: { text: string }) {
 export function useStack(scope: RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
-      if (reducedMotion()) return;
+      // di HP kartu tidak ditempel (lihat CSS), jadi efeknya juga dimatikan
+      if (reducedMotion() || matchMedia("(max-width: 720px)").matches) return;
       const cards = gsap.utils.toArray<HTMLElement>("[data-stack]");
       cards.slice(0, -1).forEach((card, i) => {
         // nilai awal ditulis jelas: tanpa itu GSAP menganggap brightness mulai dari 0 (kartu jadi hitam)
