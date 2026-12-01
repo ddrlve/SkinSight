@@ -151,7 +151,7 @@ Test set: 557 images, one per source photo, used once. Model chosen on validatio
 - Problem images are partly close-ups while users upload full faces; measured on the full-face set and stated in the report.
 - Image sources, labelers, and licenses of the datasets are partly unknown (`PRD.md` Section 5).
 - No skin-tone labels in either dataset; the skin-tone audit uses self-annotated proxy labels on 200 images.
-- Not a diagnosis tool; no disease classes.
+- Not a diagnosis tool; no disease classes. See a dermatologist for painful, spreading or persistent skin problems.
 
 ## Team
 
