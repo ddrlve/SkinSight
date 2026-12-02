@@ -153,6 +153,10 @@ Test set: 557 images, one per source photo, used once. Model chosen on validatio
 - No skin-tone labels in either dataset; the skin-tone audit uses self-annotated proxy labels on 200 images.
 - Not a diagnosis tool; no disease classes. See a dermatologist for painful, spreading or persistent skin problems.
 
+## Course
+
+Final project for COMP6826001 Deep Learning.
+
 ## Team
 
 Dian Rakhmawati Lestari
