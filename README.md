@@ -85,12 +85,12 @@ skinsight/
 │   ├── 02_data.ipynb         # audit, clean, face crop, splits, full-face eval set
 │   ├── 03_train.ipynb        # one training notebook, EXPERIMENT selects the run
 │   ├── 04_evaluate.ipynb     # comparison, full-face, shortcut check, errors, Grad-CAM, test
+│   ├── runs/                 # executed notebooks with output (see [notebooks](notebooks/README.md))
 │   └── references_notebook/  # course lab notebooks, style reference only
 ├── app/
 │   ├── streamlit_app.py      # demo app, runs on CPU with the best .keras model
 │   ├── requirements.txt      # packages for the app only
 │   └── knowledge_base.json   # causes and care tips per problem and skin type, skin-type questions, with sources
-├── submission/               # executed notebooks for grading (notebooks gitignored, contain faces)
 ├── website/                  # Next.js website, the E1 model runs in the browser (see [website](website/README.md))
 ├── fullface/                 # separate full-face version, in progress
 ├── data/
@@ -150,7 +150,7 @@ Test set: 557 images, one per source photo, used once. Model chosen on validatio
 - One label per training image: the app names the dominant problem, not every problem on the face.
 - Problem images are partly close-ups while users upload full faces; measured on the full-face set and stated in the report.
 - Image sources, labelers, and licenses of the datasets are partly unknown (`PRD.md` Section 5).
-- No skin-tone labels in either dataset; the skin-tone audit uses self-annotated proxy labels on 200 images.
+- No skin-tone labels in either dataset; a skin-tone audit has not been done.
 - Not a diagnosis tool; no disease classes. See a dermatologist for painful, spreading or persistent skin problems.
 
 ## Course

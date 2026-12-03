@@ -74,8 +74,9 @@ notebooks/evaluate-*.ipynb
 app/models/
 .playwright-mcp/
 
-# executed notebooks for the course submission (contain dataset face images)
-submission/*.ipynb
 # notebooks downloaded from Kaggle runs (contain dataset face images)
 fullface/notebooks/*-*.ipynb
-.report/
+documents\CONTEXT.md
+
+# local handoff notes for the report
+documents/CONTEXT.md

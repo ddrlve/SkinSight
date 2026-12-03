@@ -1,52 +1,82 @@
-# SkinSight Full Face (versi B, sedang dibangun)
+# SkinSight Full Face (version B, in progress)
 
-Versi lanjutan yang terpisah dari final project. Versi A (`notebooks/`, `app/`) tidak bergantung pada folder ini.
+A second model for the final project: object detection of several skin problems on one full-face photo. Version A (`notebooks/`, `app/`, `website/`) does not depend on this folder.
 
-Status (2026-11-30): ikut dinilai. `notebooks/01_data.ipynb` sudah dijalankan di Kaggle. `notebooks/02_train.ipynb` sudah lolos dry run, training penuh belum selesai.
+**Status (2026-12-03):** the data notebook has run on Kaggle. One detector experiment (F1) has finished, and its validation result is not good enough to show to users. The test set has not been opened. The website still runs version A only.
 
-## Tujuan
+## Why a second model
 
-Dari satu foto wajah utuh: temukan beberapa masalah sekaligus, tunjukkan lokasinya, dan boleh menjawab "tidak terlihat masalah".
+Version A is trained on close-up photos with one label each. On full-face photos its AUROC ranges from 0.45 to 0.69. Finding several problems and their positions needs different labels: one bounding box per finding.
 
-## Kenapa model versi A tidak cukup
+## Notebooks
 
-Data latih versi A punya satu label per foto close-up. AUROC full face versi A berkisar 0.45 sampai 0.69. Yang perlu diganti adalah labelnya: perlu kotak atau mask per temuan.
+Both run on Kaggle, top to bottom.
 
-## Rancangan
+| Notebook | Purpose |
+| -------- | ------- |
+| `notebooks/01_data.ipynb` | Load the COCO datasets, remove duplicates, audit the classes, build the grouped split |
+| `notebooks/02_train.ipynb` | One training notebook, `EXPERIMENT` selects the run, with a dry run before full training |
 
-```text
-Foto
- -> cek kualitas (wajah, blur, cahaya)
- -> mask area kulit
- -> detector lesi (komedo, jerawat meradang, bekas gelap, bekas merah)
- -> segmentasi kerutan
- -> hasil per area, atau "tidak terlihat masalah"
- -> aturan: temuan + kuesioner + pantangan -> bahan yang relevan
-```
+## Data
 
-Framework tetap Keras. Kandidat: object detection dari KerasHub, U-Net untuk segmentasi. Dukungannya di image Kaggle perlu dicek dulu.
+Three Roboflow Universe datasets in COCO format, licensed CC BY 4.0:
 
-## Fase dan gerbang
+| Name used here | Dataset and author |
+| -------------- | ------------------ |
+| multiple_clean | [Skin Problem Detection Multiple Clean](https://universe.roboflow.com/parin-kittipongdaja-vwmn3/skin-problem-detection-multiple-clean), Parin Kittipongdaja |
+| relabel_clean3 | [Skin Problem Detection Relabel Clean3](https://universe.roboflow.com/jerrover/skin-problem-detection-relabel-clean3-uenac), jerrover |
+| akash | [Skin Problems Detection](https://universe.roboflow.com/akash-6ybc7/skin-problems-detection-jp4jv-8smaj), akash |
 
-| Fase | Kerja | Lanjut kalau |
-| ---- | ----- | ------------ |
-| 0 | Tentukan daftar temuan bersama dermatolog | Definisi tiap kelas tertulis |
-| 1 | Audit dataset: lisensi, asal foto, format anotasi, duplikat, ras dan warna kulit | Lisensi jelas dan anotasi layak |
-| 2 | Test set full face berlabel ahli, dengan persetujuan pemilik foto | Test set terkunci sebelum training |
-| 3 | Baseline detector, satu jenis temuan dulu (jerawat) | Lebih baik dari baseline di validation |
-| 4 | Tambah kelas dan segmentasi, eksperimen satu variabel per run | Tiap kelas punya metric sendiri |
-| 5 | Evaluasi dan app | Target disetujui terpenuhi |
+Cleaning goes from 9,223 files to 4,673 images: one image per duplicate group, enlarged skin crops removed, images without a box of a target class set aside. `relabel_clean3` is a relabel of `multiple_clean` photos, so its boxes are moved onto the larger versions of the same photos.
 
-Metric: AP per kelas (detection), Dice dan IoU (segmentasi), salah alarm pada kulit tanpa masalah, hasil per kelompok warna kulit dengan jumlah sampel. Angka target ditetapkan setelah fase 1.
+Boxes per class:
 
-## Kandidat data (belum diaudit)
+| Class | Train | Validation | Test | extra_train |
+| ----- | ----- | ---------- | ---- | ----------- |
+| acne | 10,584 | 1,923 | 1,890 | 9,467 |
+| dark_spot | 2,422 | 482 | 431 | 17 |
+| wrinkle | 1,310 | 306 | 307 | 0 |
+| blackhead | 840 | 188 | 140 | 0 |
+| pore | 650 | 140 | 96 | 3 |
+| Images | 1,798 | 363 | 354 | 1,526 |
 
-| Dataset | Isi menurut sumber | Yang harus dicek |
-| ------- | ------------------ | ---------------- |
-| [ACNE04-v2](https://github.com/AIpourlapeau/acne04v2) | Anotasi lesi jerawat berbentuk lingkaran | Lisensi foto asli dan anotasi |
-| [FFHQ-Wrinkle](https://arxiv.org/abs/2408.10060) | Mask kerutan | Lisensi non-komersial, cara unduh |
-| [Skin Problems Detection](https://universe.roboflow.com/augment-gkvan/skin-problems-detection) | Kotak jerawat, pori, komedo | Asal foto, kualitas label, duplikat |
+`wrinkle`, `blackhead` and `pore` are below the planned minimum (300 images and 1,000 train boxes per class). They are kept, and their results must be read with that in mind.
 
-## Aturan yang tetap berlaku
+An annotation review of 50 images per source was done as an AI-assisted pre-check and has not yet been verified by the author. It indicates that many images have unlabeled findings.
 
-Bukan diagnosis. Foto pengguna tidak disimpan. Tanpa merek. Tidak ada hasil yang ditulis sebelum benar-benar dijalankan.
+## Model
+
+RetinaNet from KerasHub with a ResNet50 and FPN backbone pretrained on COCO, input 640 px (letterbox), focal loss for classes and Huber loss for boxes, AdamW, staged fine-tuning. Anchors were adjusted after measuring how many train boxes they can match (acne rose from 71.3% to 91.1%, wrinkle from 63.8% to 90.8%).
+
+## Experiments
+
+| Run | Description | Status |
+| --- | ----------- | ------ |
+| M1 | Multi-label baseline without boxes, EfficientNetV2B0 | not run |
+| F0 | Detector without pretrained weights | not run |
+| F1 | Detector with COCO pretrained weights | done |
+| F2 | F1 with augmentation | not run |
+| F3 | Larger input (800 px) | not run |
+| F4 | Adds the `extra_train` images | not run |
+| F5 | ResNet18 backbone | not run |
+
+## F1 result (validation, 363 images)
+
+14 epochs, 121.5 minutes on a Kaggle T4, best epoch 6.
+
+| Class | AP50 |
+| ----- | ---- |
+| acne | 0.154 |
+| blackhead | 0.099 |
+| dark_spot | 0.038 |
+| pore | 0.027 |
+| wrinkle | 0.005 |
+| **mAP50** | **0.065** |
+
+The target to show a class to users is AP50 of at least 0.30, and no class reaches it. The model overfits strongly: train loss falls to 0.16, while validation loss reaches 0.35 at epoch 5 and then rises to 0.46. Checks on decoding, non-max suppression, preprocessing and box positions found no bug. Possible causes, not yet proven: the stage 2 learning rate is too small, overfitting on 1,798 images without augmentation, and incomplete labels.
+
+## Limitations
+
+- Screening aid, not a diagnosis.
+- No expert-labeled test set and no skin-tone labels.
+- Class definitions have not been checked by a dermatologist.
