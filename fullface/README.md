@@ -1,8 +1,8 @@
-# SkinSight Full Face (versi B, belum dibangun)
+# SkinSight Full Face (versi B, sedang dibangun)
 
 Versi lanjutan yang terpisah dari final project. Versi A (`notebooks/`, `app/`) tidak bergantung pada folder ini.
 
-Status: **rencana saja**. Belum ada data, kode, atau hasil.
+Status (2026-11-30): ikut dinilai. `notebooks/01_data.ipynb` sudah dijalankan di Kaggle. `notebooks/02_train.ipynb` sudah lolos dry run, training penuh belum selesai.
 
 ## Tujuan
 

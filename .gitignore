@@ -9,6 +9,12 @@
 CLAUDE.md
 PRD.md
 agent.md
+docs/
+.superpowers/
+website/design/
+# course and sample notebooks added only as style references for the agent
+notebooks/references_notebook/experiment-notebook.ipynb
+notebooks/references_notebook/resultfromkaggle.ipynb
 
 # === Python ===
 __pycache__/
@@ -70,3 +76,6 @@ app/models/
 
 # executed notebooks for the course submission (contain dataset face images)
 submission/*.ipynb
+# notebooks downloaded from Kaggle runs (contain dataset face images)
+fullface/notebooks/*-*.ipynb
+.report/

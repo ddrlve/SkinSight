@@ -12,3 +12,4 @@ seaborn
 streamlit
 streamlit-cropper    # crop box in the app
 wandb                # optional
+keras-hub==0.33.0    # RetinaNet detector for the full-face version (fullface/notebooks/02_train)
