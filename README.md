@@ -91,7 +91,7 @@ skinsight/
 │   ├── requirements.txt      # packages for the app only
 │   └── knowledge_base.json   # causes and care tips per problem and skin type, skin-type questions, with sources
 ├── submission/               # executed notebooks for grading (notebooks gitignored, contain faces)
-├── website/                  # Next.js website, the E1 model runs in the browser (see website/README.md)
+├── website/                  # Next.js website, the E1 model runs in the browser (see [website](website/README.md))
 ├── fullface/                 # separate full-face version, in progress
 ├── data/
 │   └── splits/               # split CSVs + split_manifest.json from 02_data, committed
