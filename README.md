@@ -2,6 +2,8 @@
 
 **SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads and pores, dark spots, wrinkles), a Grad-CAM heatmap of where the model looked, and general care tips matched to your skin type out. Skin type comes from a short questionnaire.
 
+**Live:** [Website (Vercel)](https://skin-sight-analyzer.vercel.app) | [Streamlit app](https://skinsight-analyzer.streamlit.app) | [Slides](docs/laporan/SkinSight_Final_Presentation.pptx) | [User testing form](https://docs.google.com/forms/d/e/1FAIpQLSepd5kkPwKwxEL3ehhak0nRiUw7Qdaws4TrlYTG1NNvd7tXJA/viewform)
+
 [Why](#why) | [Pipeline](#pipeline) | [Model](#model) | [Experiments](#experiments) | [Data](#data-used) | [Results](#results) | [Run on Kaggle](#running-on-kaggle) | [Run the app](#running-the-app) | [Limitations](#limitations)
 
 > **Disclaimer.** SkinSight is a screening aid built for academic research. It is **not** a medical device, does not diagnose disease, and does not replace a dermatologist.
@@ -25,7 +27,7 @@ flowchart TD
     N3["03_train (GPU)<br/>one notebook, EXPERIMENT = B0 / E1 / E2 / E3 / E5<br/>one Kaggle version per run"] --> N4
     N4["04_evaluate<br/>comparison, full-face test, shortcut check,<br/>skin tone, errors, Grad-CAM, locked test"] --> APP
     KB["knowledge_base.json<br/>causes + care tips, sourced"] --> APP
-    APP["app (Streamlit, Hugging Face Spaces)"]
+    APP["Deployment<br/>Streamlit Community Cloud (app/)<br/>Vercel, model in the browser (website/)"]
 ```
 
 ## Model
@@ -61,7 +63,7 @@ flowchart LR
 | E4 | Region crops vs. whole face (inference only) | Region crops work better on full-face photos |
 | E5 | E1 with MobileNetV3 | Close to EfficientNetV2B0 at much lower CPU latency |
 
-Primary metric: macro-F1 (the unweighted mean of per-class F1). Full-face check: AUROC per problem on 200 real face photos. Details in `PRD.md` Section 7.
+Primary metric: macro-F1 (the unweighted mean of per-class F1). Full-face check: AUROC per problem on 200 real face photos.
 
 ## Data Used
 
@@ -72,33 +74,50 @@ Primary metric: macro-F1 (the unweighted mean of per-class F1). Full-face check:
 
 Splits are grouped by duplicate images, and later notebooks check their SHA-256 hashes before use.
 
-Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in `PRD.md` Section 5.
+Datasets are **not** redistributed in this repo. Limits of each dataset, and the datasets considered and rejected, are in [data/README.md](data/README.md).
 
 ## Repository Layout
 
 ```
 skinsight/
 ├── README.md
+├── LICENSE                   # MIT, code only; datasets keep their own licenses
 ├── requirements.txt          # every package used across notebooks and the app
+├── assets/banner.svg
+├── data/
+│   └── README.md             # sources, download, audit, split hashes (no images in git)
 ├── notebooks/                # each notebook is self-contained and runs top to bottom on Kaggle
-│   ├── 01_eda.ipynb          # killa92 audit (done)
+│   ├── 01_eda.ipynb          # killa92 audit
 │   ├── 02_data.ipynb         # audit, clean, face crop, splits, full-face eval set
 │   ├── 03_train.ipynb        # one training notebook, EXPERIMENT selects the run
 │   ├── 04_evaluate.ipynb     # comparison, full-face, shortcut check, errors, Grad-CAM, test
 │   ├── runs/                 # executed notebooks with output (see [notebooks](notebooks/README.md))
 │   └── references_notebook/  # course lab notebooks, style reference only
-├── app/
-│   ├── streamlit_app.py      # demo app, runs on CPU with the best .keras model
-│   ├── requirements.txt      # packages for the app only
-│   └── knowledge_base.json   # causes and care tips per problem and skin type, skin-type questions, with sources
-├── website/                  # Next.js website, the E1 model runs in the browser (see [website](website/README.md))
-├── fullface/                 # separate full-face version, in progress
-├── data/
-│   └── splits/               # split CSVs + split_manifest.json from 02_data, committed
-└── outputs/                  # figures and tables downloaded from Kaggle (gitignored)
+├── app/                      # Streamlit app (Streamlit Community Cloud)
+│   ├── streamlit_app.py      # demo app, runs on CPU with the E1 .keras model
+│   ├── models/               # E1_float32.keras
+│   ├── knowledge_base.json   # causes and care tips per problem and skin type, with sources
+│   ├── inci.json             # ingredient functions for the ingredient checker
+│   └── requirements.txt      # packages for the app only
+├── website/                  # Next.js website on Vercel, the E1 model runs in the browser (see [website](website/README.md))
+├── fullface/                 # version B: full-face multi-problem detector, experimental
+├── docs/
+│   ├── laporan/              # final presentation (.pptx)
+│   ├── demo-video/           # storyboard of the demo video
+│   └── user-testing/         # Google Form script, scoring tests, research plan
+└── documents/                # course brief
 ```
 
-There is no `src/` package: Kaggle is the experiment environment and this repo is the submission archive, so every notebook installs and defines what it needs. The app is the only real `.py` file.
+There is no `src/` or `config/` package: Kaggle is the experiment environment and this repo is the submission archive, so every notebook installs and defines what it needs, and keeps its hyperparameters in one config cell at the top. The app is the only real `.py` file. Mapping to the suggested layout in the brief:
+
+| Suggested folder | Here |
+| ---------------- | ---- |
+| `data/` | [data/README.md](data/README.md); images are downloaded from Kaggle, not committed |
+| `notebooks/` | `notebooks/` (code) and `notebooks/runs/` (executed, with outputs) |
+| `src/`, `config/` | inside each notebook: config cell, pipeline, model, loss, metrics |
+| `outputs/` | figures and tables in the executed notebooks; models in `app/models/` and `website/public/model/` |
+| `app/` | `app/` (Streamlit) and `website/` (Vercel) |
+| `report/` | `docs/laporan/` (slides), `docs/demo-video/`, `docs/user-testing/` |
 
 ## Running on Kaggle
 
@@ -112,7 +131,7 @@ No local GPU is needed: all training runs on the free Kaggle GPUs.
 
 ## Running the App
 
-1. Download `04_evaluate/models/E1_float32.keras` from the notebook 04 output on Kaggle and put it in `app/models/`.
+1. The model is already in `app/models/E1_float32.keras` (exported by `04_evaluate` on Kaggle).
 2. Install and run (Python 3.11 or 3.12):
 
 ```bash
@@ -149,7 +168,7 @@ Test set: 557 images, one per source photo, used once. Model chosen on validatio
 - The 9,770 problem images come from about 4,000 unique source photos; the rest are augmented copies.
 - One label per training image: the app names the dominant problem, not every problem on the face.
 - Problem images are partly close-ups while users upload full faces; measured on the full-face set and stated in the report.
-- Image sources, labelers, and licenses of the datasets are partly unknown (`PRD.md` Section 5).
+- Image sources, labelers, and licenses of the datasets are partly unknown ([data/README.md](data/README.md)).
 - No skin-tone labels in either dataset; a skin-tone audit has not been done.
 - Not a diagnosis tool; no disease classes. See a dermatologist for painful, spreading or persistent skin problems.
 

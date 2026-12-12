@@ -9,7 +9,13 @@
 CLAUDE.md
 PRD.md
 agent.md
-docs/
+docs/*
+# docs kept in the repo: user testing kit, demo video storyboard, final presentation
+!docs/user-testing/
+!docs/demo-video/
+!docs/laporan/
+docs/laporan/*
+!docs/laporan/SkinSight_Final_Presentation.pptx
 .superpowers/
 website/design/
 # course and sample notebooks added only as style references for the agent
@@ -39,7 +45,8 @@ notebooks/**/.ipynb_checkpoints/
 # Raw/interim data and experiment outputs are large and non-deterministic to
 # regenerate exactly; only the frozen split manifest is tracked so training
 # runs can verify against it (see CLAUDE.md §4 hash-check requirement).
-data/
+data/*
+!data/README.md
 !data/splits/
 data/splits/*
 !data/splits/*.csv
@@ -80,3 +87,4 @@ documents\CONTEXT.md
 
 # local handoff notes for the report
 documents/CONTEXT.md
+documents/SkinSight_Technical_Report.docx

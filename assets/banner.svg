@@ -1,8 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="t d">
 <title id="t">SkinSight</title>
-<desc id="d">Sio, a small round peach-colored mascot with a leaf on its head, blinks and bobs while it holds up a magnifying glass to look at skin.</desc>
+<desc id="d">SkinSight banner: one close-up skin photo in, the dominant visible skin problem, a Grad-CAM heatmap and care tips out. Mochi, the round peach mascot, holds a magnifying glass next to an example result card.</desc>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#D2E5FF"/><stop offset=".62" stop-color="#F9F0F5"/><stop offset="1" stop-color="#FFFFFF"/>
+  </linearGradient>
+  <linearGradient id="blush" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#F9D6C8"/><stop offset=".48" stop-color="#EFCFDC"/><stop offset="1" stop-color="#D8C5F1"/>
+  </linearGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="34"/></filter>
+  <filter id="lift" x="-20%" y="-30%" width="140%" height="180%">
+    <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#103784" flood-opacity=".08"/>
+    <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#103784" flood-opacity=".06"/>
+  </filter>
+  <clipPath id="frame"><rect width="1280" height="360" rx="32"/></clipPath>
+</defs>
 <style>
-.t{font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.s{font-family:Manrope,Inter,&quot;Segoe UI&quot;,system-ui,-apple-system,Helvetica,Arial,sans-serif}
+.serif{font-family:&quot;Instrument Serif&quot;,Georgia,&quot;Times New Roman&quot;,serif;font-style:italic}
+.bar{transform-box:fill-box;transform-origin:left center;animation:grow 1.1s cubic-bezier(.22,1,.36,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 .line{fill:none;stroke:#3B2A2C;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
 
 .bob{animation:bob 2.8s ease-in-out infinite alternate}
@@ -29,29 +46,34 @@
 @keyframes float{0%{opacity:0;transform:translateY(8px)}30%{opacity:.9}100%{opacity:0;transform:translateY(-26px)}}
 
 @media (prefers-reduced-motion:reduce){.bob,.shadow,.eye,.lens,.wave,.leaf,.glint,.float{animation:none}}
+@media (prefers-reduced-motion:reduce){.bar{animation:none}}
 </style>
 
-<!-- paper background -->
-<rect width="1280" height="320" rx="24" fill="#FFF7EF"/>
-<circle cx="940" cy="190" r="132" fill="#FFE6D3"/>
-<circle cx="1190" cy="56" r="58" fill="#FCE3EA"/>
-<circle cx="704" cy="84" r="30" fill="#EAF3E3"/>
-<g fill="#E9D3C4">
-  <circle cx="1120" cy="250" r="3"/><circle cx="1144" cy="236" r="3"/><circle cx="1168" cy="250" r="3"/>
-  <circle cx="660" cy="250" r="3"/><circle cx="684" cy="264" r="3"/>
+<g clip-path="url(#frame)">
+  <rect width="1280" height="360" fill="url(#sky)"/>
+  <!-- soft color behind the glass card, so the glass reads as glass -->
+  <circle cx="1010" cy="90" r="120" fill="url(#blush)" filter="url(#soft)" opacity=".9"/>
+  <circle cx="1210" cy="300" r="90" fill="#D2E5FF" filter="url(#soft)"/>
 </g>
 
-<!-- title -->
-<text class="t" x="72" y="150" font-size="68" font-weight="800" letter-spacing="-1.6" fill="#3B2A2C">SkinSight</text>
-<path class="line" d="M78 166 C 150 176, 250 174, 338 162" style="stroke:#F29A7E;stroke-width:6" opacity=".85"/>
-<text class="t" x="74" y="212" font-size="20" font-weight="600" fill="#6B5654">A friendly first look at your skin.</text>
-<text class="t" x="74" y="240" font-size="17" fill="#8A7472">What it shows, your skin type, and how to care for it.</text>
-<text class="t" x="74" y="282" font-size="13" fill="#B09B98">Screening aid for research, not a diagnosis.</text>
+<!-- left: eyebrow, title, serif accent, body, class pills -->
+<g filter="url(#lift)"><rect x="72" y="44" width="338" height="30" rx="15" fill="#FFFFFF" fill-opacity=".72" stroke="#FFFFFF"/></g>
+<text x="90" y="64" class="s" font-size="12.5" font-weight="700" fill="#2C1D4F" letter-spacing=".4">COMP6826001 DEEP LEARNING · FINAL PROJECT</text>
+<text x="68" y="148" class="s" font-size="76" font-weight="700" letter-spacing="-3.2" fill="#070709">SkinSight</text>
+<text x="74" y="190" class="serif" font-size="34" fill="#2C1D4F">one photo, one clear answer</text>
+<text x="74" y="230" class="s" font-size="16" fill="#54555F">Dominant visible skin problem, Grad-CAM heatmap, care tips for your skin type.</text>
+<g filter="url(#lift)"><rect x="72" y="262" width="73" height="32" rx="16" fill="#FFFFFF" fill-opacity=".72" stroke="#FFFFFF"/></g>
+<circle cx="90" cy="278" r="5" fill="#D9564A"/><text x="102" y="283" class="s" font-size="13.5" font-weight="700" fill="#070709">Acne</text>
+<g filter="url(#lift)"><rect x="153" y="262" width="189" height="32" rx="16" fill="#FFFFFF" fill-opacity=".72" stroke="#FFFFFF"/></g>
+<circle cx="171" cy="278" r="5" fill="#415EEE"/><text x="183" y="283" class="s" font-size="13.5" font-weight="700" fill="#070709">Blackheads and pores</text>
+<g filter="url(#lift)"><rect x="350" y="262" width="116" height="32" rx="16" fill="#FFFFFF" fill-opacity=".72" stroke="#FFFFFF"/></g>
+<circle cx="368" cy="278" r="5" fill="#7D5FD3"/><text x="380" y="283" class="s" font-size="13.5" font-weight="700" fill="#070709">Dark spots</text>
+<g filter="url(#lift)"><rect x="474" y="262" width="102" height="32" rx="16" fill="#FFFFFF" fill-opacity=".72" stroke="#FFFFFF"/></g>
+<circle cx="492" cy="278" r="5" fill="#B97F06"/><text x="504" y="283" class="s" font-size="13.5" font-weight="700" fill="#070709">Wrinkles</text>
+<text x="74" y="326" class="s" font-size="12.5" fill="#8B8D9B">Screening aid, not a diagnosis. Keras EfficientNetV2B0, runs in the browser, photos stay on your device.</text>
 
-<!-- ground shadow -->
-<ellipse class="shadow" cx="940" cy="292" rx="92" ry="9" fill="#3B2A2C"/>
-
-<!-- Sio the mascot -->
+<!-- Mochi, the website mascot -->
+<svg x="672" y="126" width="232" height="200" viewBox="830 55 290 250" overflow="visible">
 <g class="bob">
   <!-- leaf sprout -->
   <g class="leaf">
@@ -93,8 +115,31 @@
     <path class="glint" d="M1094 112 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z" fill="#FFFFFF"/>
   </g>
 </g>
+</svg>
 
-<!-- little floating hearts and drops -->
-<path class="float" d="M842 120 c -4 -6 -14 -3 -12 4 c 1 5 8 9 12 12 c 4 -3 11 -7 12 -12 c 2 -7 -8 -10 -12 -4 z" fill="#F29A9A"/>
-<path class="float" style="animation-delay:2.5s" d="M1132 150 c 0 0 -9 10 -9 16 a 9 9 0 0 0 18 0 c 0 -6 -9 -16 -9 -16 z" fill="#9FD3E0"/>
+<!-- right: example result card, glass -->
+<g filter="url(#lift)"><rect x="916" y="40" width="292" height="282" rx="28" fill="#FFFFFF" fill-opacity=".66" stroke="#FFFFFF" stroke-opacity=".9"/></g>
+<text x="940" y="74" class="s" font-size="11.5" font-weight="700" fill="#8B8D9B" letter-spacing=".8">EXAMPLE RESULT</text>
+<text x="940" y="110" class="s" font-size="28" font-weight="700" letter-spacing="-.8" fill="#070709">Acne</text>
+<rect x="1012" y="90" width="78" height="26" rx="13" fill="#FFE5DE"/>
+<text x="1051" y="108" class="s" font-size="12" font-weight="700" fill="#D9564A" text-anchor="middle">dominant</text>
+<text x="940" y="136" class="s" font-size="12.5" fill="#54555F">Model confidence per class</text>
+  <text x="940" y="170" class="s" font-size="13" font-weight="600" fill="#54555F">Acne</text>
+  <text x="1184" y="170" class="s" font-size="13" font-weight="700" fill="#070709" text-anchor="end">0.82</text>
+  <rect x="940" y="177" width="244" height="7" rx="3.5" fill="#FFE5DE"/>
+  <rect class="bar" style="animation-delay:0.00s" x="940" y="177" width="200.1" height="7" rx="3.5" fill="#D9564A"/>
+  <text x="940" y="200" class="s" font-size="13" font-weight="600" fill="#54555F">Blackheads and pores</text>
+  <text x="1184" y="200" class="s" font-size="13" font-weight="700" fill="#070709" text-anchor="end">0.10</text>
+  <rect x="940" y="207" width="244" height="7" rx="3.5" fill="#E5EEFC"/>
+  <rect class="bar" style="animation-delay:0.15s" x="940" y="207" width="24.4" height="7" rx="3.5" fill="#415EEE"/>
+  <text x="940" y="230" class="s" font-size="13" font-weight="600" fill="#54555F">Dark spots</text>
+  <text x="1184" y="230" class="s" font-size="13" font-weight="700" fill="#070709" text-anchor="end">0.05</text>
+  <rect x="940" y="237" width="244" height="7" rx="3.5" fill="#EEE8FB"/>
+  <rect class="bar" style="animation-delay:0.30s" x="940" y="237" width="12.2" height="7" rx="3.5" fill="#7D5FD3"/>
+  <text x="940" y="260" class="s" font-size="13" font-weight="600" fill="#54555F">Wrinkles</text>
+  <text x="1184" y="260" class="s" font-size="13" font-weight="700" fill="#070709" text-anchor="end">0.03</text>
+  <rect x="940" y="267" width="244" height="7" rx="3.5" fill="#FDF0D6"/>
+  <rect class="bar" style="animation-delay:0.45s" x="940" y="267" width="7.3" height="7" rx="3.5" fill="#B97F06"/>
+
+<text x="940" y="300" class="s" font-size="12" fill="#8B8D9B">Grad-CAM shows where the model looked</text>
 </svg>
