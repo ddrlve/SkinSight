@@ -9,13 +9,8 @@
 CLAUDE.md
 PRD.md
 agent.md
-docs/*
-# docs kept in the repo: user testing kit, demo video storyboard, final presentation
-!docs/user-testing/
-!docs/demo-video/
-!docs/laporan/
-docs/laporan/*
-!docs/laporan/SkinSight_Final_Presentation.pptx
+# docs stay local until they are final
+docs/
 .superpowers/
 website/design/
 # course and sample notebooks added only as style references for the agent
