@@ -2,7 +2,7 @@
 
 **SkinSight**: one face photo in; the dominant visible skin problem (acne, blackheads and pores, dark spots, wrinkles), a Grad-CAM heatmap of where the model looked, and general care tips matched to your skin type out. Skin type comes from a short questionnaire.
 
-**Live:** [Website (Vercel)](https://skin-sight-analyzer.vercel.app) | [Streamlit app](https://skinsight-analyzer.streamlit.app) | [Slides](docs/laporan/SkinSight_Final_Presentation.pptx) | [User testing form](https://docs.google.com/forms/d/e/1FAIpQLSepd5kkPwKwxEL3ehhak0nRiUw7Qdaws4TrlYTG1NNvd7tXJA/viewform)
+**Live:** [Website (Vercel)](https://skin-sight-analyzer.vercel.app) | [Streamlit app](https://skinsight-analyzer.streamlit.app) | [User testing form](https://docs.google.com/forms/d/e/1FAIpQLSepd5kkPwKwxEL3ehhak0nRiUw7Qdaws4TrlYTG1NNvd7tXJA/viewform)
 
 [Why](#why) | [Pipeline](#pipeline) | [Model](#model) | [Experiments](#experiments) | [Data](#data-used) | [Results](#results) | [Run on Kaggle](#running-on-kaggle) | [Run the app](#running-the-app) | [Limitations](#limitations)
 
@@ -101,10 +101,6 @@ skinsight/
 │   └── requirements.txt      # packages for the app only
 ├── website/                  # Next.js website on Vercel, the E1 model runs in the browser (see [website](website/README.md))
 ├── fullface/                 # version B: full-face multi-problem detector, experimental
-├── docs/
-│   ├── laporan/              # final presentation (.pptx)
-│   ├── demo-video/           # storyboard of the demo video
-│   └── user-testing/         # Google Form script, scoring tests, research plan
 └── documents/                # course brief
 ```
 
@@ -117,7 +113,7 @@ There is no `src/` or `config/` package: Kaggle is the experiment environment an
 | `src/`, `config/` | inside each notebook: config cell, pipeline, model, loss, metrics |
 | `outputs/` | figures and tables in the executed notebooks; models in `app/models/` and `website/public/model/` |
 | `app/` | `app/` (Streamlit) and `website/` (Vercel) |
-| `report/` | `docs/laporan/` (slides), `docs/demo-video/`, `docs/user-testing/` |
+| `report/` | report, slides and demo video are added at submission |
 
 ## Running on Kaggle
 
@@ -178,4 +174,8 @@ Final project for COMP6826001 Deep Learning.
 
 ## Team
 
-Dian Rakhmawati Lestari
+| Name | NIM |
+| ---- | --- |
+| Dian Rakhmawati Lestari | 2802539085 |
+| Catherine Zaneta Adji | 2802512442 |
+| Jowen Geonardo | 2802484943 |
