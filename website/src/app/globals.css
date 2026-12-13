@@ -386,10 +386,17 @@ input[type="range"] { width: 100%; accent-color: var(--ink); height: 2rem; }
 .card-label { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; }
 .verdict { background: var(--tone, var(--cloud)); }
 .results .verdict { grid-column: span 7; }
-.verdict h2 { font-size: clamp(2rem, 4.6vw, 3.3rem); }
-/* kotak peringatan merah muda hilang di atas kartu pink, jadi pakai latar kaca */
-.verdict .notice.danger { background: var(--glass-bg); margin-top: 1.25rem; }
-.confidence strong { font-size: 2.6rem; letter-spacing: -0.04em; margin-right: 0.35rem; }
+.verdict h2 { font-size: clamp(2rem, 4.6vw, 3.3rem); margin-bottom: 0.2rem; }
+.verdict p { margin: 0 0 0.35rem; }
+.verdict .card-label { margin-bottom: 0.2rem; }
+.verdict .confidence { margin-top: 0.6rem; }
+.confidence strong { font-size: 2.6rem; line-height: 1.15; letter-spacing: -0.04em; margin-right: 0.35rem; }
+/* peringatan jadi catatan kaki bergaris tipis: kotak di dalam kartu terasa berat */
+.verdict .notice.danger {
+  background: none; color: var(--body); font-size: 0.82rem;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 0;
+  margin-top: 0.9rem; padding: 0.75rem 0 0;
+}
 .heat { grid-column: span 5; grid-row: span 2; }
 .heat-stack { position: relative; margin-bottom: 0.75rem; }
 .heat-stack canvas { display: block; width: 100%; border-radius: 20px; }
