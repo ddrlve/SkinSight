@@ -1,6 +1,6 @@
 "use client";
 import { useState, type DragEvent } from "react";
-import { useI18n } from "@/lib/i18n";
+import { KB, useI18n } from "@/lib/i18n";
 import { Camera } from "./Camera";
 
 const MAX_SIDE = 2560; // foto besar diperkecil supaya ringan di HP
@@ -20,7 +20,7 @@ async function readPhoto(file: File): Promise<HTMLCanvasElement> {
 }
 
 export function PhotoStep({ onPhoto }: { onPhoto: (canvas: HTMLCanvasElement) => void }) {
-  const { w, u } = useI18n();
+  const { lang, w, u } = useI18n();
   const [over, setOver] = useState(false);
   const [failed, setFailed] = useState(false);
   const [camera, setCamera] = useState(false);
@@ -67,6 +67,14 @@ export function PhotoStep({ onPhoto }: { onPhoto: (canvas: HTMLCanvasElement) =>
       </div>
       )}
       {failed && <p className="notice danger" role="alert">{u("bad_file")}</p>}
+      <details className="example">
+        <summary>{w("example_title")}</summary>
+        <div className="phone-verdict" data-problem="acne">
+          <p>{w("example_label")}</p>
+          <strong>{KB.problems.acne.name[lang]}, 91%</strong>
+        </div>
+        <p className="muted">{w("example_more")}</p>
+      </details>
     </div>
   );
 }

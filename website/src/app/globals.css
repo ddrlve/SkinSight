@@ -576,3 +576,9 @@ input[type="text"], textarea { width: 100%; border: 1px solid var(--line); borde
 @media (prefers-reduced-transparency: reduce) {
   .glass { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+/* contoh hasil di langkah foto */
+.example { margin-top: 1rem; }
+.example summary { cursor: pointer; font-weight: 600; }
+.example .phone-verdict { margin-top: 0.6rem; }
+.example .muted { margin: 0.4rem 0 0; }

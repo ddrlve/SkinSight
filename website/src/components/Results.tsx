@@ -45,7 +45,9 @@ export function Results({ result, skin, history, onPick, onAgain, onNewPhoto }: 
   const order = result.probs.map((_, i) => i).sort((a, b) => result.probs[b] - result.probs[a]);
   const key = CLASSES[order[0]];
   const problem = KB.problems[key];
-  const second = `${KB.problems[CLASSES[order[1]]].name[lang]} (${percent(result.probs[order[1]])})`;
+  const nameAt = (rank: number) => `${KB.problems[CLASSES[order[rank]]].name[lang]} (${percent(result.probs[order[rank]])})`;
+  // di bawah UNSURE_BELOW, akurasi validation hanya 67% (04_evaluate, Tabel 6), jadi app tidak menyebut satu masalah
+  const unsure = result.probs[order[0]] < UNSURE_BELOW;
   const type = KB.skin_types[skin.kind];
   const tabs = { signs: u("signs"), products: u("products"), care: u("habits"), avoid: u("avoid") };
   const sources = [...new Set([...problem.sources, ...KB.skin_type_sources])];
@@ -53,11 +55,21 @@ export function Results({ result, skin, history, onPick, onAgain, onNewPhoto }: 
   return (
     <motion.div className="results" aria-live="polite" variants={grid} initial="hidden" animate="show">
       <Card variants={card} whileHover={lift} className="card verdict" data-problem={key}>
-        <p className="card-label">{w("result_title")}</p>
-        <h2>{problem.name[lang]}</h2>
-        <p className="confidence"><strong>{percent(result.probs[order[0]])}</strong> {w("not_severity")}</p>
-        {result.probs[order[0]] < UNSURE_BELOW && <p className="notice">{u("unsure", { other: second })}</p>}
-        <p>{problem.about[lang]}</p>
+        {unsure ? (
+          <>
+            <h2>{w("unsure_title")}</h2>
+            <p className="notice">{w("unsure_guess", { first: nameAt(0), second: nameAt(1) })}</p>
+            <p className="muted">{u("always_one")}</p>
+          </>
+        ) : (
+          <>
+            <p className="card-label">{w("result_title")}</p>
+            <h2>{problem.name[lang]}</h2>
+            <p className="confidence"><strong>{percent(result.probs[order[0]])}</strong> {w("not_severity")}</p>
+            <p>{problem.about[lang]}</p>
+          </>
+        )}
+        <p className="notice danger">{w("doctor_short")}</p>
       </Card>
 
       <Card variants={card} whileHover={lift} className="card heat">
@@ -88,7 +100,7 @@ export function Results({ result, skin, history, onPick, onAgain, onNewPhoto }: 
       </Card>
 
       <Card variants={card} whileHover={lift} className="card guide">
-        <h3>{w("guide_title")}</h3>
+        <h3>{unsure ? w("unsure_guide", { problem: problem.name[lang].toLowerCase() }) : w("guide_title")}</h3>
         <div className="tabs" role="tablist" data-lenis-prevent>
           {(Object.keys(tabs) as (keyof typeof tabs)[]).map((name) => (
             <button key={name} type="button" role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>
