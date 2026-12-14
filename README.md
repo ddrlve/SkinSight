@@ -14,7 +14,7 @@
 
 People pick skincare by trial and error because a dermatologist visit is expensive and hard to reach. SkinSight gives a quick first look: which problem is most visible, where on the face the model sees it, and which general care fits your skin type.
 
-## Pipeline
+## Pipelines
 
 Built with **TensorFlow / Keras**. Four self-contained Kaggle notebooks, then a local app. Notebooks hand files to each other through Kaggle **Add Input → Notebook Output**. The test split stays locked until the end of `04_evaluate`, and model selection uses validation only.
 
