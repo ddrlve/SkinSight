@@ -12,6 +12,7 @@ The pipeline runs on Kaggle, top to bottom, in this order.
 | `02_data.ipynb` | Data audit, duplicate grouping, face crop, train/validation/test split |
 | `03_train.ipynb` | Training for every experiment, selected with the `EXPERIMENT` variable |
 | `04_evaluate.ipynb` | Run comparison, test set, full-face check, error analysis, Grad-CAM |
+| `05_seed_runs.ipynb` | E1 retrained with extra seeds (1, 2, 3, 4): mean ± std macro-F1 on validation and test |
 
 `references_notebook/` holds the course lab notebooks, used only as a style reference.
 

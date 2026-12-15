@@ -99,6 +99,8 @@ ul, ol { margin: 0; }
 /* judul: kata naik dari balik garis, padding bawah supaya ekor huruf (g, y) tidak terpotong */
 .word-mask { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
 .word { display: inline-block; }
+/* huruf miring (italic) condong ke kanan: beri ruang kanan supaya ujung e/t tidak terpotong */
+.hero h1 em .word-mask { padding-right: 0.1em; margin-right: -0.1em; }
 
 .glass {
   background: var(--glass-bg);
@@ -352,6 +354,7 @@ input[type="range"] { width: 100%; accent-color: var(--ink); height: 2rem; }
 .notice { background: var(--warn-bg); color: var(--warn-ink); border-radius: var(--radius-input); padding: 0.75rem 1rem; font-size: 0.9rem; }
 .notice.danger { background: var(--bad-bg); color: var(--bad-ink); }
 .notice.good { background: var(--good-bg); color: var(--good-ink); }
+.guess { color: var(--warn-ink); font-size: 0.9rem; }
 .step > .actions { justify-content: space-between; margin-top: 1.5rem; }
 
 /* ---------- pertanyaan ---------- */

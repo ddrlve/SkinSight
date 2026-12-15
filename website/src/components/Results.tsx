@@ -58,7 +58,7 @@ export function Results({ result, skin, history, onPick, onAgain, onNewPhoto }: 
         {unsure ? (
           <>
             <h2>{w("unsure_title")}</h2>
-            <p className="notice">{w("unsure_guess", { first: nameAt(0), second: nameAt(1) })}</p>
+            <p className="guess">{w("unsure_guess", { first: nameAt(0), second: nameAt(1) })}</p>
             <p className="muted">{u("always_one")}</p>
           </>
         ) : (
